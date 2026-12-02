@@ -1,0 +1,4082 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Repositor Pro — Gôndola & Estoque</title>
+
+  <!-- Tesseract.js para OCR 100% Offline -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+
+  <style>
+    /* ==========================================================================
+       ESTILOS NATIVOS EMBUTIDOS (ZERO DEPENDÊNCIA EXTERNA DE CSS)
+       ========================================================================== */
+    :root {
+      --bg-950: #070b14;
+      --bg-900: #0f172a;
+      --bg-800: #1e293b;
+      --bg-700: #334155;
+      --border: #1e293b;
+      --border-light: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --amber: #f59e0b;
+      --amber-hover: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-950);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 92px;
+      overscroll-behavior-y: contain;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      user-select: text;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cabeçalho Fixo */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--amber);
+      color: #070b14;
+      font-weight: 900;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .badge-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-sky {
+      background: var(--sky-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .badge-red {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--bg-800);
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e2e8f0;
+    }
+
+    /* Container Principal */
+    .main-container {
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 14px;
+      flex: 1;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-label-amber {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber);
+    }
+
+    /* Seletor Segmented Control */
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-950);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 5px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--amber);
+      color: #070b14;
+    }
+
+    /* Botão Gigante de Voz */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 16px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .btn-voice {
+      width: 100%;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #070b14;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-voice.recording {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      animation: micPulse 1.4s infinite;
+    }
+
+    @keyframes coldPulse {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    .btn-cold-room {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .cold-room-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: #03060c;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    .cold-orb {
+      width: 112px;
+      height: 112px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      color: #03060c;
+      animation: coldPulse 2s infinite;
+    }
+
+    .cold-orb.speaking {
+      background: radial-gradient(circle at 30% 30%, #34d399, #059669);
+    }
+
+    .voice-live-box {
+      margin-top: 10px;
+      background: var(--bg-950);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #fecaca;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Inputs e Formulários */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      position: relative;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg-950);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus {
+      border-color: var(--amber);
+    }
+
+    .btn-add-primary {
+      padding: 0 18px;
+      border-radius: 14px;
+      background: var(--emerald);
+      color: #070b14;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Autocomplete Dropdown */
+    .autocomplete-box {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      background: var(--bg-800);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      z-index: 25;
+      max-height: 240px;
+      overflow-y: auto;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .auto-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .auto-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Barra de Resumo Lista Reposição */
+    .list-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .btn-sm {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-whatsapp {
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .btn-slate {
+      background: var(--bg-800);
+      border: 1px solid var(--border-light);
+      color: #cbd5e1;
+    }
+
+    /* Item da Lista de Reposição */
+    .rep-card {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      transition: opacity 0.2s;
+    }
+
+    .rep-card.done {
+      opacity: 0.55;
+      border-color: rgba(30, 41, 59, 0.6);
+    }
+
+    .rep-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-box-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 2px solid #475569;
+      background: var(--bg-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: transparent;
+    }
+
+    .check-box-btn.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #070b14;
+    }
+
+    .rep-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rep-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .rep-card.done .rep-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .code-chip {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: var(--bg-800);
+      color: #e2e8f0;
+    }
+
+    .rep-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(30, 41, 59, 0.9);
+    }
+
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-800);
+      color: #fff;
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-val {
+      min-width: 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--amber);
+    }
+
+    /* Botões de Cadastro (3 Colunas Independentes) */
+    .action-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px 8px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid var(--border-light);
+      background: var(--bg-800);
+      color: #fff;
+    }
+
+    .action-tile.primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #070b14;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+    }
+
+    /* Editor de Recorte Interativo (Canvas) */
+    .cropper-panel {
+      margin-top: 14px;
+      background: var(--bg-950);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .crop-canvas-wrap {
+      width: 100%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #cropCanvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+    }
+
+    .crop-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.5fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Progresso OCR */
+    .progress-box {
+      margin-top: 12px;
+      background: var(--bg-950);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-800);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--amber);
+      width: 10%;
+      transition: width 0.2s;
+    }
+
+    /* Formulário Produto */
+    .product-form {
+      margin-top: 14px;
+      background: var(--bg-950);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+    }
+
+    .type-btn {
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1px solid var(--border-light);
+      background: var(--bg-900);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .type-btn.active-kg {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #070b14;
+    }
+
+    .type-btn.active-un {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: #070b14;
+    }
+
+    /* Abas Filtro Banco */
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-900);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-tab {
+      padding: 10px 6px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .filter-tab.active {
+      background: var(--amber);
+      color: #070b14;
+    }
+
+    /* Card Produto no Banco */
+    .db-card {
+      background: var(--bg-900);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    /* Navegação Inferior Fixa */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .bottom-nav-inner {
+      max-width: 580px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--bg-800);
+      color: #cbd5e1;
+    }
+
+    .nav-btn.active {
+      background: var(--amber);
+      color: #070b14;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-card {
+      background: var(--bg-900);
+      border: 1px solid var(--border-light);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 24px;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Toasts */
+    .toast-wrap {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: 92%;
+      max-width: 440px;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: all 0.25s;
+    }
+
+    .empty-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px dashed var(--border-light);
+      border-radius: 18px;
+      padding: 28px 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== CABEÇALHO FIXO ==================== -->
+  <header class="app-header">
+    <div class="brand-wrap">
+      <div class="brand-logo">RP</div>
+      <div>
+        <div class="brand-title-row">
+          <h1 class="brand-title">Repositor Pro</h1>
+          <span id="networkBadge" class="badge-pill badge-emerald">Offline Pronto</span>
+        </div>
+        <p id="headerSubtitle" class="header-sub">Modo Reposição • Lista do Turno</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="btnInstallPwa" type="button" onclick="installPWA()" class="hidden btn-sm badge-sky">
+        Instalar
+      </button>
+      <button type="button" onclick="openSettingsModal()" aria-label="Configurações" class="icon-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== TOASTS ==================== -->
+  <div id="toastContainer" class="toast-wrap"></div>
+
+  <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+  <main class="main-container">
+
+    <!-- ========================================================== -->
+    <!-- MODO 1: MODO REPOSIÇÃO (VOZ + DIGITAÇÃO + LISTA DO TURNO)  -->
+    <!-- ========================================================== -->
+    <section id="viewReposicao" class="section-stack">
+
+      <div class="card">
+        <div class="card-header-row">
+          <span class="card-label-amber">Adicionar à Lista de Reposição</span>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span id="voiceAiBadge" class="badge-pill badge-emerald">Voz Offline</span>
+            <div class="seg-group">
+              <button type="button" id="defaultUnitCX" onclick="setDefaultUnit('CX')" class="seg-btn active">CX</button>
+              <button type="button" id="defaultUnitUN" onclick="setDefaultUnit('UN')" class="seg-btn">UN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botão Grande de Voz -->
+        <button id="btnVoiceRep" type="button" onclick="toggleVoiceRecognition()" class="btn-voice">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+          <span id="btnVoiceText">Falar Pedido (Ex: "20 caixas pernil nobre")</span>
+        </button>
+
+        <!-- Botão Modo Câmara Fria (Canal Contínuo Mãos-Livres) -->
+        <button type="button" onclick="startColdRoomHandsFree()" class="btn-cold-room">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+          </svg>
+          <span>Modo Câmara Fria (Mãos-Livres Bluetooth • "Repositor...")</span>
+        </button>
+
+        <!-- Feedback de Voz ao Vivo -->
+        <div id="voiceLiveBox" class="hidden voice-live-box">
+          <span id="voiceTranscript" style="font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Ouvindo...</span>
+          <span id="voiceLiveStatusBadge" style="font-size: 11px; font-weight: 800; color: #f87171; flex-shrink: 0;">GRAVANDO</span>
+        </div>
+
+        <!-- Campo de Digitação + Autocomplete Inteligente -->
+        <div class="input-row">
+          <input
+            id="repInput"
+            type="text"
+            autocomplete="off"
+            placeholder='Digite: "20 cx pernil nobre" ou "pernil nobre 20"'
+            oninput="handleRepInputAutocomplete(this.value)"
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); submitRepInput(); }"
+            class="text-input"
+          />
+          <button type="button" onclick="submitRepInput()" class="btn-add-primary">+ Add</button>
+          <div id="repAutocompleteList" class="hidden autocomplete-box"></div>
+        </div>
+      </div>
+
+      <!-- Barra de Ações da Lista -->
+      <div class="list-toolbar">
+        <div>
+          <h2 style="font-size: 14px; font-weight: 800; color: #fff;">
+            Lista para Puxar <span id="repCountBadge" class="badge-pill badge-amber" style="margin-left: 4px;">0</span>
+          </h2>
+          <p id="repPendingSummary" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Fale ou digite um item acima</p>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button type="button" onclick="copyRepListWhatsApp()" class="btn-sm btn-whatsapp">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            WhatsApp
+          </button>
+          <button type="button" onclick="clearCompletedRep()" class="btn-sm btn-slate">
+            Limpar Feitos
+          </button>
+        </div>
+      </div>
+
+      <!-- Container de Itens da Reposição -->
+      <div id="repListContainer" class="section-stack" style="gap: 10px;"></div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- MODO 2: MODO BANCO DE DADOS (ETIQUETAS + CATÁLOGO)         -->
+    <!-- ========================================================== -->
+    <section id="viewBanco" class="hidden section-stack">
+
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2 style="font-size: 14px; font-weight: 800; color: #fff;">Cadastrar Produto / Etiqueta</h2>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Lê etiquetas padrão e promocionais (3 preços)</p>
+          </div>
+          <span id="ocrModeIndicator" class="badge-pill badge-emerald">OCR 100% Offline</span>
+        </div>
+
+        <!-- Inputs Ocultos Separados -->
+        <input id="inputCameraFile" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleLabelImageSelected(event)" />
+        <input id="inputGalleryFile" type="file" accept="image/*" class="hidden" onchange="handleLabelImageSelected(event)" />
+
+        <!-- 3 Botões Independentes Lado a Lado -->
+        <div class="action-grid-3">
+          <button type="button" onclick="document.getElementById('inputCameraFile').click()" class="action-tile primary">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+            </svg>
+            <span>Tirar Foto</span>
+          </button>
+
+          <button type="button" onclick="document.getElementById('inputGalleryFile').click()" class="action-tile">
+            <svg width="24" height="24" fill="none" stroke="#38bdf8" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            </svg>
+            <span>Galeria</span>
+          </button>
+
+          <button type="button" onclick="openManualProductForm()" class="action-tile">
+            <svg width="24" height="24" fill="none" stroke="#34d399" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+            </svg>
+            <span>Manual</span>
+          </button>
+        </div>
+
+        <!-- Editor Interativo de Recorte e Rotação da Etiqueta -->
+        <div id="cropperPanel" class="hidden cropper-panel">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-size: 11px; font-weight: 800; color: var(--amber); text-transform: uppercase;">
+              Ajuste a Caixa Laranja na Etiqueta
+            </span>
+            <button type="button" onclick="closeCropperAndForm()" style="font-size: 11px; font-weight: 800; color: var(--text-muted);">
+              Fechar ✕
+            </button>
+          </div>
+
+          <div class="crop-canvas-wrap">
+            <canvas id="cropCanvas"></canvas>
+          </div>
+
+          <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px; text-align: center;">
+            Arraste o centro para mover ou puxe os 4 cantos laranja para enquadrar só o papel branco.
+          </p>
+
+          <div class="crop-controls">
+            <button type="button" onclick="rotateEditorImage(-90)" class="btn-sm btn-slate" style="justify-content: center;">
+              ↺ -90°
+            </button>
+            <button type="button" onclick="rotateEditorImage(90)" class="btn-sm btn-slate" style="justify-content: center;">
+              ↻ +90°
+            </button>
+            <button type="button" onclick="runReadCroppedLabel()" class="btn-sm" style="background: var(--amber); color: #070b14; justify-content: center;">
+              Ler Etiqueta
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de Progresso OCR -->
+        <div id="ocrProgressBox" class="hidden progress-box">
+          <div style="display: flex; justify-content: space-between; font-size: 12px;">
+            <span id="ocrStatusLabel" style="font-weight: 800; color: #fcd34d;">Lendo etiqueta...</span>
+            <span id="ocrPercentLabel" style="font-family: var(--font-mono); color: var(--text-muted);">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="ocrProgressBar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <!-- Formulário de Conferência e Salvamento -->
+        <form id="productForm" onsubmit="saveProductForm(event)" class="hidden product-form">
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+            <h3 id="formTitle" style="font-size: 14px; font-weight: 800; color: var(--amber);">Conferir e Salvar Produto</h3>
+            <button type="button" onclick="closeCropperAndForm()" style="font-size: 12px; font-weight: 800; color: var(--text-muted);">Fechar ✕</button>
+          </div>
+
+          <input type="hidden" id="prodId" />
+
+          <div>
+            <span class="field-label">Tipo de Produto</span>
+            <div class="form-grid-2">
+              <button type="button" id="btnTypePesado" onclick="setFormProductType('pesado')" class="type-btn active-kg">
+                ⚖️ PESADO (KG)
+              </button>
+              <button type="button" id="btnTypeUnitario" onclick="setFormProductType('unitario')" class="type-btn">
+                📦 UNITÁRIO (UN)
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label for="prodName" class="field-label">Nome do Produto *</label>
+            <input id="prodName" type="text" required placeholder="Ex: PERNIL SUINO NOBRE S/O TEMP.KG" class="text-input" style="font-weight: 700; text-transform: uppercase;" />
+          </div>
+
+          <div class="form-grid-2">
+            <div>
+              <label for="prodCod" class="field-label">COD Interno (Opcional)</label>
+              <input id="prodCod" type="text" inputmode="numeric" placeholder="Opcional (ex: 68679)" class="text-input" style="font-family: var(--font-mono); font-weight: 800;" />
+            </div>
+
+            <div id="fieldPesagemWrap">
+              <label for="prodPesagem" class="field-label" style="color: var(--amber);">Cód. Pesagem (2 a 6 dígitos) *</label>
+              <input id="prodPesagem" type="text" inputmode="numeric" maxlength="6" placeholder="Ex: 412 ou 13240" class="text-input" style="font-family: var(--font-mono); font-weight: 800; color: #fcd34d; border-color: rgba(245, 158, 11, 0.5);" />
+            </div>
+
+            <div id="fieldEanWrap" class="hidden">
+              <label for="prodEan" class="field-label" style="color: var(--sky);">EAN-13 (13 dígitos) *</label>
+              <input id="prodEan" type="text" inputmode="numeric" maxlength="13" placeholder="Ex: 7891025120223" class="text-input" style="font-family: var(--font-mono); font-weight: 800; color: #7dd3fc; border-color: rgba(56, 189, 248, 0.5);" />
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 8px; padding-top: 4px;">
+            <button type="submit" style="flex: 1; padding: 14px; border-radius: 14px; background: var(--emerald); color: #070b14; font-weight: 900; font-size: 14px;">
+              Salvar no Banco
+            </button>
+            <button type="button" onclick="closeCropperAndForm()" class="btn-sm btn-slate" style="padding: 14px 16px;">
+              Cancelar
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Barra de Pesquisa do Banco -->
+      <div style="position: relative;">
+        <input
+          id="dbSearchInput"
+          type="text"
+          placeholder="Buscar por nome, COD, balança ou EAN-13..."
+          oninput="renderDatabaseList()"
+          class="text-input"
+          style="padding-right: 68px;"
+        />
+        <button type="button" onclick="document.getElementById('dbSearchInput').value=''; renderDatabaseList();" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12px; font-weight: 800; color: var(--text-muted);">
+          Limpar
+        </button>
+      </div>
+
+      <!-- Abas de Filtro -->
+      <div class="filter-tabs">
+        <button type="button" id="tabFilterAll" onclick="setDbFilter('all')" class="filter-tab active">
+          Todos (<span id="countAll">0</span>)
+        </button>
+        <button type="button" id="tabFilterPesado" onclick="setDbFilter('pesado')" class="filter-tab">
+          Pesados (<span id="countPesado">0</span>)
+        </button>
+        <button type="button" id="tabFilterUnitario" onclick="setDbFilter('unitario')" class="filter-tab">
+          Unitários (<span id="countUnitario">0</span>)
+        </button>
+      </div>
+
+      <!-- Lista de Produtos Cadastrados -->
+      <div id="dbListContainer" class="section-stack" style="gap: 10px;"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== NAVEGAÇÃO INFERIOR FIXA ==================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button id="navBtnReposicao" type="button" onclick="switchMode('reposicao')" class="nav-btn active">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+        </svg>
+        <span>Modo Reposição</span>
+      </button>
+
+      <button id="navBtnBanco" type="button" onclick="switchMode('banco')" class="nav-btn">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+        </svg>
+        <span>Banco de Dados</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODAL DETALHE DO PRODUTO ==================== -->
+  <div id="productDetailModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-card">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;">
+        <div>
+          <span id="modalProdBadge" class="badge-pill" style="display: inline-block; margin-bottom: 6px;"></span>
+          <h3 id="modalProdName" style="font-size: 17px; font-weight: 900; color: #fff; line-height: 1.25;"></h3>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+      </div>
+
+      <div id="modalHighlightBox" style="border-radius: 18px; padding: 18px; text-align: center;"></div>
+
+      <div style="background: var(--bg-950); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">COD Interno da Loja</span>
+        <span id="modalProdCod" style="font-family: var(--font-mono); font-size: 20px; font-weight: 900; color: #fff;"></span>
+      </div>
+
+      <div class="form-grid-2">
+        <button type="button" id="modalBtnAddRep" style="grid-column: 1 / -1; padding: 14px; border-radius: 14px; background: var(--amber); color: #070b14; font-weight: 900; font-size: 14px;">
+          + Adicionar à Lista de Reposição
+        </button>
+        <button type="button" id="modalBtnEdit" class="btn-sm btn-slate" style="justify-content: center; padding: 12px;">
+          Editar Cadastro
+        </button>
+        <button type="button" id="modalBtnDelete" class="btn-sm badge-red" style="justify-content: center; padding: 12px;">
+          Excluir Produto
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL AVISO DE ETIQUETA REPETIDA ==================== -->
+  <div id="duplicateProductModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeDuplicateModal()">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span class="badge-pill badge-amber">⚠️ Etiqueta Repetida</span>
+          <h3 style="font-size: 16px; font-weight: 800; color: #fff;">Produto já cadastrado</h3>
+        </div>
+        <button type="button" onclick="closeDuplicateModal()" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+      </div>
+
+      <p id="dupReasonText" style="font-size: 13px; color: #fcd34d; font-weight: 700; line-height: 1.4;"></p>
+
+      <div style="background: var(--bg-950); border: 1px solid var(--border-light); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Já cadastrado no banco:</span>
+        <div id="dupExistingName" style="font-size: 14px; font-weight: 800; color: #fff;"></div>
+        <div id="dupExistingMeta" style="font-size: 12px; font-family: var(--font-mono); color: var(--amber);"></div>
+      </div>
+
+      <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
+        <span style="font-size: 10px; font-weight: 800; color: #7dd3fc; text-transform: uppercase;">Etiqueta atual que você está salvando:</span>
+        <div id="dupNewName" style="font-size: 14px; font-weight: 800; color: #fff;"></div>
+        <div id="dupNewMeta" style="font-size: 12px; font-family: var(--font-mono); color: #7dd3fc;"></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px;">
+        <button type="button" onclick="confirmDuplicateOverwrite()" style="width: 100%; padding: 13px; border-radius: 14px; background: var(--amber); color: #070b14; font-weight: 900; font-size: 13px;">
+          Atualizar o Cadastro Existente
+        </button>
+        <div class="form-grid-2">
+          <button type="button" onclick="confirmDuplicateAddAnyway()" class="btn-sm btn-slate" style="justify-content: center; padding: 12px;">
+            Salvar Mesmo Assim
+          </button>
+          <button type="button" onclick="closeDuplicateModal()" class="btn-sm badge-red" style="justify-content: center; padding: 12px;">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CONFIGURAÇÕES & BACKUP ==================== -->
+  <div id="settingsModal" class="hidden modal-backdrop" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <h3 style="font-size: 16px; font-weight: 800; color: #fff;">Configurações & Backup</h3>
+        <button type="button" onclick="closeSettingsModal()" class="icon-btn" style="width: 34px; height: 34px;">✕</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <label for="geminiApiKeyInput" class="field-label" style="color: var(--amber); margin: 0;">
+          Chave API Gemini (Opcional — Leitura de Etiquetas e Voz)
+        </label>
+        <p style="font-size: 12px; color: var(--text-muted); line-height: 1.45;">
+          Sem chave, o app funciona <strong>100% Offline</strong>. Com chave salva e internet, a IA lê etiquetas e também interpreta seus comandos de voz corrigindo erros do microfone pelo catálogo:
+        </p>
+        <input id="geminiApiKeyInput" type="password" placeholder="AIzaSy..." class="text-input" style="font-family: var(--font-mono);" />
+        <div class="form-grid-2">
+          <button type="button" onclick="saveGeminiApiKey()" style="padding: 11px; border-radius: 12px; background: var(--sky); color: #070b14; font-weight: 900; font-size: 12px;">
+            Salvar Chave IA
+          </button>
+          <button type="button" id="btnTestGemini" onclick="testGeminiConnection()" class="btn-sm btn-slate" style="justify-content: center; padding: 11px;">
+            Testar Conexão
+          </button>
+        </div>
+        <div id="geminiTestStatus" class="hidden" style="font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 10px; line-height: 1.4;"></div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 8px;">
+        <span class="field-label" style="margin: 0;">Backup do Banco de Produtos</span>
+        <div class="form-grid-2">
+          <button type="button" onclick="exportBackupJSON()" class="btn-sm btn-slate" style="justify-content: center; padding: 12px;">
+            Exportar JSON
+          </button>
+          <button type="button" onclick="exportBackupCSV()" class="btn-sm btn-slate" style="justify-content: center; padding: 12px;">
+            Exportar Excel (CSV)
+          </button>
+        </div>
+        <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+        <button type="button" onclick="document.getElementById('importJsonInput').click()" class="btn-sm btn-whatsapp" style="justify-content: center; padding: 12px;">
+          Importar Backup (.JSON)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas oculto para processamento OCR -->
+  <canvas id="workCanvas" class="hidden"></canvas>
+
+  <!-- ==================== OVERLAY MODO CÂMARA FRIA (MÃOS-LIVRES) ==================== -->
+  <div id="coldRoomOverlay" class="hidden cold-room-overlay">
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 12px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="badge-pill badge-sky">❄️ Câmara Fria Ativa</span>
+        <span id="coldWakeLockBadge" style="font-size: 11px; color: #94a3b8;">Tela Ativa</span>
+      </div>
+      <span id="coldPendingBadge" class="badge-pill badge-amber">0 pendentes</span>
+    </div>
+
+    <div style="text-align: center; display: flex; flex-direction: column; gap: 16px; my-auto: auto;">
+      <div id="coldOrb" class="cold-orb">
+        <svg width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+        </svg>
+      </div>
+
+      <div>
+        <div id="coldStatusTitle" style="font-size: 18px; font-weight: 900; color: #7dd3fc;">
+          Escutando palavra "Repositor"...
+        </div>
+        <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
+          Conversas sem "Repositor" no início são ignoradas
+        </p>
+      </div>
+
+      <div style="background: #0b1220; border: 1px solid #1e293b; border-radius: 16px; padding: 14px; text-align: left; display: flex; flex-direction: column; gap: 8px;">
+        <div>
+          <span style="font-size: 10px; font-weight: 800; color: #64748b; text-transform: uppercase;">Último Comando Ouvido:</span>
+          <div id="coldHeardText" style="font-size: 13px; color: #e2e8f0; font-style: italic; margin-top: 2px;">Aguardando...</div>
+        </div>
+        <div style="border-top: 1px solid #1e293b; padding-top: 8px;">
+          <span style="font-size: 10px; font-weight: 800; color: #34d399; text-transform: uppercase;">Resposta no Fone Bluetooth:</span>
+          <div id="coldReplyText" style="font-size: 14px; font-weight: 800; color: #a7f3d0; margin-top: 2px;">Canal pronto.</div>
+        </div>
+      </div>
+
+      <div style="background: rgba(15, 23, 42, 0.7); border-radius: 14px; padding: 12px; text-align: left; font-size: 12px; color: #94a3b8; line-height: 1.55;">
+        <strong style="color: #f8fafc;">Exemplos de comando:</strong><br>
+        • <em>"Repositor, quantas caixas de frango congelado eu preciso?"</em><br>
+        • <em>"Repositor, o que falta repor?"</em><br>
+        • <em>"Repositor, galinha congelada abastecida"</em> (ou <em>"feito"</em>)
+      </div>
+    </div>
+
+    <button type="button" onclick="stopColdRoomHandsFree()" style="width: 100%; padding: 16px; border-radius: 16px; background: #ef4444; color: #fff; font-weight: 900; font-size: 15px;">
+      Encerrar Modo Câmara Fria
+    </button>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. ESTADO GLOBAL E BANCO DE DADOS OFFLINE (7 PRODUTOS REAIS DA LOJA)
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      PRODUCTS: 'repositor_pro_products_v3',
+      REP_LIST: 'repositor_pro_replist_v3',
+      GEMINI_KEY: 'repositor_pro_gemini_key_v3',
+      INITIALIZED: 'repositor_pro_init_v3'
+    };
+
+    const INITIAL_SAMPLE_PRODUCTS = [
+      {
+        id: 'prod_1',
+        type: 'pesado',
+        name: 'PERNIL SUINO NOBRE S/O TEMP.KG',
+        cod: '68679',
+        pesagem: '13240',
+        ean13: '',
+        createdAt: Date.now() - 70000
+      },
+      {
+        id: 'prod_2',
+        type: 'pesado',
+        name: 'GALINHA CONG.KG',
+        cod: '8122',
+        pesagem: '1353',
+        ean13: '',
+        createdAt: Date.now() - 60000
+      },
+      {
+        id: 'prod_3',
+        type: 'pesado',
+        name: 'BISTECA SUINA SADIA KG',
+        cod: '52655',
+        pesagem: '1800',
+        ean13: '',
+        createdAt: Date.now() - 50000
+      },
+      {
+        id: 'prod_4',
+        type: 'pesado',
+        name: 'FRANGO CAIPIRA NHO BENTO CONG KG',
+        cod: '32949',
+        pesagem: '4003',
+        ean13: '',
+        createdAt: Date.now() - 40000
+      },
+      {
+        id: 'prod_5',
+        type: 'pesado',
+        name: 'COXA SOBRECOXA CONG KG',
+        cod: '8209',
+        pesagem: '1153',
+        ean13: '',
+        createdAt: Date.now() - 30000
+      },
+      {
+        id: 'prod_6',
+        type: 'unitario',
+        name: 'IOG.NAT.DANONE 160G DESN.',
+        cod: '59319',
+        pesagem: '',
+        ean13: '7891025120223',
+        createdAt: Date.now() - 20000
+      },
+      {
+        id: 'prod_7',
+        type: 'unitario',
+        name: 'SORVETE JUNDIA FASCINO COLLECT.1,5L TRUF/',
+        cod: '56890',
+        pesagem: '',
+        ean13: '7898036493100',
+        createdAt: Date.now() - 10000
+      }
+    ];
+
+    let productsDB = [];
+    let repList = [];
+    let currentDbFilter = 'all';
+    let defaultRepUnit = 'CX';
+    let currentFormType = 'pesado';
+    let deferredInstallPrompt = null;
+    let pendingDuplicateState = null;
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAppState();
+      registerInlinePWA();
+      updateNetworkStatus();
+      updateOcrModeBadge();
+      initCropperEvents();
+      renderDatabaseList();
+      renderRepList();
+      autoReconnectGeminiOnStartup();
+    });
+
+    window.addEventListener('online', () => {
+      updateNetworkStatus();
+      autoReconnectGeminiOnStartup();
+    });
+    window.addEventListener('offline', updateNetworkStatus);
+
+    function updateNetworkStatus() {
+      const badge = document.getElementById('networkBadge');
+      if (navigator.onLine) {
+        badge.textContent = 'Online • Sync OK';
+        badge.className = 'badge-pill badge-emerald';
+      } else {
+        badge.textContent = '100% Offline';
+        badge.className = 'badge-pill badge-amber';
+      }
+      updateOcrModeBadge();
+    }
+
+    /* ==========================================================================
+       1B. ARMAZENAMENTO REDUNDANTE (IndexedDB + localStorage + window.name)
+       ========================================================================== */
+    function openAppIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB indisponível'));
+          return;
+        }
+        const req = indexedDB.open('RepositorProVaultDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('kv_store')) {
+            db.createObjectStore('kv_store');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbSetItem(key, value) {
+      try {
+        const db = await openAppIndexedDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction('kv_store', 'readwrite');
+          tx.objectStore('kv_store').put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function idbGetItem(key) {
+      try {
+        const db = await openAppIndexedDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction('kv_store', 'readonly');
+          const req = tx.objectStore('kv_store').get(key);
+          req.onsuccess = () => resolve(req.result !== undefined ? req.result : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveWindowNameBackup() {
+      try {
+        const snapshot = {
+          k: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '',
+          p: productsDB,
+          r: repList
+        };
+        window.name = 'RP_STATE:' + JSON.stringify(snapshot);
+      } catch (e) {}
+    }
+
+    function readWindowNameBackup() {
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith('RP_STATE:')) {
+          return JSON.parse(window.name.slice(9));
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function savePersistentSetting(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+      await idbSetItem(key, value);
+      saveWindowNameBackup();
+    }
+
+    async function loadAppState() {
+      try {
+        const winSnap = readWindowNameBackup();
+
+        const isInitLs = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
+        const isInitIdb = await idbGetItem(STORAGE_KEYS.INITIALIZED);
+        const isInit = isInitLs || isInitIdb;
+
+        let rawProds = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        if (!rawProds) {
+          const idbProds = await idbGetItem(STORAGE_KEYS.PRODUCTS);
+          if (idbProds) {
+            rawProds = typeof idbProds === 'string' ? idbProds : JSON.stringify(idbProds);
+            try { localStorage.setItem(STORAGE_KEYS.PRODUCTS, rawProds); } catch (e) {}
+          } else if (winSnap && Array.isArray(winSnap.p) && winSnap.p.length > 0) {
+            rawProds = JSON.stringify(winSnap.p);
+            try { localStorage.setItem(STORAGE_KEYS.PRODUCTS, rawProds); } catch (e) {}
+          }
+        }
+
+        if (!isInit && !rawProds) {
+          productsDB = [...INITIAL_SAMPLE_PRODUCTS];
+          await savePersistentSetting(STORAGE_KEYS.PRODUCTS, JSON.stringify(productsDB));
+          await savePersistentSetting(STORAGE_KEYS.INITIALIZED, 'true');
+        } else {
+          productsDB = rawProds ? JSON.parse(rawProds) : [];
+          if (!isInitLs && isInitIdb) {
+            try { localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true'); } catch (e) {}
+          }
+        }
+
+        let rawRep = localStorage.getItem(STORAGE_KEYS.REP_LIST);
+        if (!rawRep) {
+          const idbRep = await idbGetItem(STORAGE_KEYS.REP_LIST);
+          if (idbRep) {
+            rawRep = typeof idbRep === 'string' ? idbRep : JSON.stringify(idbRep);
+            try { localStorage.setItem(STORAGE_KEYS.REP_LIST, rawRep); } catch (e) {}
+          } else if (winSnap && Array.isArray(winSnap.r)) {
+            rawRep = JSON.stringify(winSnap.r);
+          }
+        }
+        repList = rawRep ? JSON.parse(rawRep) : [];
+
+        let savedKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+        if (!savedKey) {
+          const idbKey = await idbGetItem(STORAGE_KEYS.GEMINI_KEY);
+          if (idbKey && typeof idbKey === 'string') {
+            savedKey = idbKey.trim();
+            try { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, savedKey); } catch (e) {}
+          } else if (winSnap && winSnap.k) {
+            savedKey = winSnap.k.trim();
+            try { localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, savedKey); } catch (e) {}
+          }
+        }
+
+        document.getElementById('geminiApiKeyInput').value = savedKey;
+        saveWindowNameBackup();
+      } catch (err) {
+        productsDB = [...INITIAL_SAMPLE_PRODUCTS];
+        repList = [];
+      }
+    }
+
+    function persistProducts() {
+      const serialized = JSON.stringify(productsDB);
+      try { localStorage.setItem(STORAGE_KEYS.PRODUCTS, serialized); } catch (e) {}
+      idbSetItem(STORAGE_KEYS.PRODUCTS, serialized);
+      saveWindowNameBackup();
+    }
+
+    function persistRepList() {
+      const serialized = JSON.stringify(repList);
+      try { localStorage.setItem(STORAGE_KEYS.REP_LIST, serialized); } catch (e) {}
+      idbSetItem(STORAGE_KEYS.REP_LIST, serialized);
+      saveWindowNameBackup();
+    }
+
+    let geminiAutoConnected = false;
+
+    async function autoReconnectGeminiOnStartup() {
+      const key = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      if (!key || !navigator.onLine || geminiAutoConnected) return;
+
+      try {
+        await callGeminiWithFallbackQueue(key, {
+          contents: [{ parts: [{ text: 'OK' }] }]
+        });
+        geminiAutoConnected = true;
+        updateOcrModeBadge();
+      } catch (e) {
+        geminiAutoConnected = false;
+      }
+    }
+
+    /* ==========================================================================
+       2. PWA MANIFEST INLINE
+       ========================================================================== */
+    function registerInlinePWA() {
+      try {
+        const manifest = {
+          name: 'Repositor Pro — Gôndola & Estoque',
+          short_name: 'Repositor Pro',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#070b14',
+          theme_color: '#0f172a',
+          orientation: 'portrait',
+          icons: [{
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23f59e0b'/%3E%3Ctext x='96' y='122' font-family='sans-serif' font-weight='900' font-size='84' text-anchor='middle' fill='%23070b14'%3ERP%3C/text%3E%3C/svg%3E",
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('btnInstallPwa').classList.remove('hidden');
+      });
+    }
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('btnInstallPwa').classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    /* ==========================================================================
+       3. NAVEGAÇÃO E UTILITÁRIOS DE TEXTO
+       ========================================================================== */
+    function switchMode(mode) {
+      const viewRep = document.getElementById('viewReposicao');
+      const viewBanco = document.getElementById('viewBanco');
+      const btnRep = document.getElementById('navBtnReposicao');
+      const btnBanco = document.getElementById('navBtnBanco');
+      const sub = document.getElementById('headerSubtitle');
+
+      if (mode === 'reposicao') {
+        viewRep.classList.remove('hidden');
+        viewBanco.classList.add('hidden');
+        btnRep.classList.add('active');
+        btnBanco.classList.remove('active');
+        sub.textContent = 'Modo Reposição • Lista do Turno';
+        renderRepList();
+      } else {
+        viewRep.classList.add('hidden');
+        viewBanco.classList.remove('hidden');
+        btnBanco.classList.add('active');
+        btnRep.classList.remove('active');
+        sub.textContent = 'Modo Banco de Dados • Etiquetas';
+        renderDatabaseList();
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'background: #064e3b; border: 1px solid #10b981; color: #d1fae5;',
+        error: 'background: #7f1d1d; border: 1px solid #ef4444; color: #fee2e2;',
+        warning: 'background: #78350f; border: 1px solid #f59e0b; color: #fef3c7;',
+        info: 'background: #1e293b; border: 1px solid #475569; color: #f8fafc;'
+      };
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.setAttribute('style', styles[type] || styles.info);
+      el.textContent = message;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function normalizeForSearch(str) {
+      return (str || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\.kg\b/g, ' kg')
+        .replace(/[/\\\-_()]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      return (str || '').toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function levenshteinDistance(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    /* ==========================================================================
+       4. MODO 1: VOZ (HÍBRIDO IA GEMINI + OFFLINE), BUSCA E REPOSIÇÃO
+       ========================================================================== */
+    let recognition = null;
+    let isRecording = false;
+    let voiceAccumulatedText = '';
+    let voiceSessionCommittedText = '';
+    let voiceLatestInterim = '';
+    let voiceSilenceTimer = null;
+    let voiceUserStopped = false;
+    const VOICE_SILENCE_WAIT_MS = 3500;
+
+    function setDefaultUnit(unit) {
+      defaultRepUnit = unit;
+      document.getElementById('defaultUnitCX').classList.toggle('active', unit === 'CX');
+      document.getElementById('defaultUnitUN').classList.toggle('active', unit === 'UN');
+    }
+
+    async function finalizeVoiceBatchAndSend() {
+      if (voiceSilenceTimer) {
+        clearTimeout(voiceSilenceTimer);
+        voiceSilenceTimer = null;
+      }
+      voiceUserStopped = true;
+
+      const fullText = `${voiceAccumulatedText} ${voiceSessionCommittedText} ${voiceLatestInterim}`.replace(/\s+/g, ' ').trim();
+      voiceAccumulatedText = '';
+      voiceSessionCommittedText = '';
+      voiceLatestInterim = '';
+
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+
+      isRecording = false;
+      const btn = document.getElementById('btnVoiceRep');
+      const btnText = document.getElementById('btnVoiceText');
+      const liveBox = document.getElementById('voiceLiveBox');
+      const liveBadge = document.getElementById('voiceLiveStatusBadge');
+
+      btn.classList.remove('recording');
+      btnText.textContent = 'Falar Pedido (Ex: "20 caixas pernil nobre")';
+
+      if (fullText) {
+        if (liveBadge) {
+          liveBadge.textContent = 'PROCESSANDO';
+          liveBadge.style.color = '#38bdf8';
+        }
+        await processRepCommandSmart(fullText);
+        setTimeout(() => {
+          liveBox.classList.add('hidden');
+          if (liveBadge) {
+            liveBadge.textContent = 'GRAVANDO';
+            liveBadge.style.color = '#f87171';
+          }
+        }, 900);
+      } else {
+        liveBox.classList.add('hidden');
+      }
+    }
+
+    function scheduleVoiceSilenceTimeout() {
+      if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+      voiceSilenceTimer = setTimeout(() => {
+        if (isRecording) {
+          finalizeVoiceBatchAndSend();
+        }
+      }, VOICE_SILENCE_WAIT_MS);
+    }
+
+    function startVoiceCaptureSession() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      const btn = document.getElementById('btnVoiceRep');
+      const btnText = document.getElementById('btnVoiceText');
+      const liveBox = document.getElementById('voiceLiveBox');
+      const transcriptEl = document.getElementById('voiceTranscript');
+      const liveBadge = document.getElementById('voiceLiveStatusBadge');
+
+      voiceSessionCommittedText = '';
+      voiceLatestInterim = '';
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'pt-BR';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        btn.classList.add('recording');
+        btnText.textContent = 'Ouvindo (pausa 3,5s)... Toque para enviar';
+        if (liveBadge) {
+          liveBadge.textContent = 'GRAVANDO';
+          liveBadge.style.color = '#f87171';
+        }
+        liveBox.classList.remove('hidden');
+        const currentPreview = `${voiceAccumulatedText} ${voiceLatestInterim}`.trim();
+        transcriptEl.textContent = currentPreview || 'Fale seus itens com calma...';
+        scheduleVoiceSilenceTimeout();
+      };
+
+      recognition.onresult = (event) => {
+        let sessionFinals = [];
+        let sessionInterim = [];
+
+        for (let i = 0; i < event.results.length; i++) {
+          const text = (event.results[i][0].transcript || '').trim();
+          if (!text) continue;
+          if (event.results[i].isFinal) {
+            if (sessionFinals[sessionFinals.length - 1] !== text) {
+              sessionFinals.push(text);
+            }
+          } else {
+            sessionInterim.push(text);
+          }
+        }
+
+        voiceSessionCommittedText = sessionFinals.join(' ').trim();
+        voiceLatestInterim = sessionInterim.join(' ').trim();
+
+        const displayStr = `${voiceAccumulatedText} ${voiceSessionCommittedText} ${voiceLatestInterim}`
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (displayStr) {
+          transcriptEl.textContent = displayStr;
+        }
+
+        scheduleVoiceSilenceTimeout();
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          voiceUserStopped = true;
+          if (voiceSilenceTimer) clearTimeout(voiceSilenceTimer);
+          isRecording = false;
+          btn.classList.remove('recording');
+          btnText.textContent = 'Falar Pedido (Ex: "20 caixas pernil nobre")';
+          liveBox.classList.add('hidden');
+          showToast('Permissão de microfone negada no navegador.', 'error');
+        } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
+          if (!voiceAccumulatedText && !voiceSessionCommittedText && !voiceLatestInterim) {
+            showToast('Não entendi a fala. Tente novamente ou digite.', 'warning');
+          }
+        }
+      };
+
+      recognition.onend = () => {
+        if (!voiceUserStopped && isRecording) {
+          voiceAccumulatedText = `${voiceAccumulatedText} ${voiceSessionCommittedText} ${voiceLatestInterim}`
+            .replace(/\s+/g, ' ')
+            .trim();
+          voiceSessionCommittedText = '';
+          voiceLatestInterim = '';
+          try {
+            startVoiceCaptureSession();
+          } catch (e) {
+            finalizeVoiceBatchAndSend();
+          }
+          return;
+        }
+
+        isRecording = false;
+        btn.classList.remove('recording');
+        btnText.textContent = 'Falar Pedido (Ex: "20 caixas pernil nobre")';
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {}
+    }
+
+    function toggleVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Reconhecimento de voz indisponível. Digite no campo abaixo.', 'warning');
+        document.getElementById('repInput').focus();
+        return;
+      }
+
+      if (isRecording) {
+        finalizeVoiceBatchAndSend();
+        return;
+      }
+
+      voiceAccumulatedText = '';
+      voiceSessionCommittedText = '';
+      voiceLatestInterim = '';
+      voiceUserStopped = false;
+      startVoiceCaptureSession();
+    }
+
+    async function parseRepCommandWithGemini(rawTranscript, apiKey) {
+      const catalogSummary = productsDB.slice(0, 180).map(p => ({
+        id: p.id,
+        name: p.name,
+        cod: p.cod || '',
+        pesagem: p.pesagem || '',
+        ean13: p.ean13 || ''
+      }));
+
+      const prompt = `Você é o assistente de reposição de um supermercado. O reconhecimento de voz do celular transcreveu a fala do repositor com possíveis erros fonéticos ou sem vírgulas (exemplo: "perdeu 10" pode significar "PERNIL 10", "galinha 20 pernil 10 sorvete 15" são 3 itens separados).
+
+CATÁLOGO DE PRODUTOS CADASTRADOS:
+${JSON.stringify(catalogSummary)}
+
+TRANSCRIÇÃO DO MICROFONE: "${rawTranscript}"
+UNIDADE PADRÃO QUANDO NÃO FALADA: "${defaultRepUnit}"
+
+Identifique todos os itens pedidos na frase, associe cada item ao "productId" exato do catálogo acima (use null apenas se o item realmente não existir no catálogo) e retorne APENAS JSON válido neste formato:
+{
+  "items": [
+    {
+      "productId": "id_do_catalogo_ou_null",
+      "spokenName": "nome entendido",
+      "qty": 20,
+      "unit": "CX"
+    }
+  ]
+}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      };
+
+      const result = await callGeminiWithFallbackQueue(apiKey, payload);
+      const rawText = result.data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = cleanGeminiJsonResponse(rawText);
+
+      if (!parsed || !Array.isArray(parsed.items)) {
+        throw new Error('Formato inesperado da IA');
+      }
+
+      return { items: parsed.items, modelUsed: result.modelUsed };
+    }
+
+    async function processRepCommandSmart(rawText) {
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+
+      if (apiKey && navigator.onLine && productsDB.length > 0) {
+        try {
+          const aiRes = await parseRepCommandWithGemini(rawText, apiKey);
+          const addedResults = [];
+          const failedResults = [];
+
+          for (const entry of aiRes.items) {
+            const qty = Math.max(1, parseInt(entry.qty, 10) || 1);
+            const unit = entry.unit === 'UN' ? 'UN' : (entry.unit === 'CX' ? 'CX' : defaultRepUnit);
+            let matchedProd = entry.productId ? productsDB.find(p => p.id === entry.productId) : null;
+
+            if (!matchedProd && entry.spokenName) {
+              const ranked = rankMatchingProducts(entry.spokenName);
+              if (ranked.length > 0) matchedProd = ranked[0].product;
+            }
+
+            if (!matchedProd) {
+              failedResults.push(`Não cadastrado: "${(entry.spokenName || rawText).toUpperCase()}"`);
+              continue;
+            }
+
+            const existingIdx = repList.findIndex(item =>
+              !item.done && item.unit === unit && item.productId === matchedProd.id
+            );
+
+            if (existingIdx !== -1) {
+              repList[existingIdx].qty += qty;
+              addedResults.push({
+                summed: true,
+                qty: repList[existingIdx].qty,
+                unit,
+                name: matchedProd.name
+              });
+            } else {
+              repList.unshift({
+                id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                qty,
+                unit,
+                rawName: matchedProd.name,
+                productId: matchedProd.id,
+                productSnapshot: { ...matchedProd },
+                altSuggestions: [],
+                done: false,
+                createdAt: Date.now()
+              });
+              addedResults.push({
+                summed: false,
+                qty,
+                unit,
+                name: matchedProd.name
+              });
+            }
+          }
+
+          if (addedResults.length > 0) {
+            persistRepList();
+            renderRepList();
+
+            if (addedResults.length === 1) {
+              const r = addedResults[0];
+              showToast(`${r.summed ? 'Somado' : 'Adicionado'} (IA): ${r.qty} ${r.unit} • ${r.name}`, 'success');
+            } else {
+              const summary = addedResults.map(r => `${r.qty} ${r.unit} ${r.name}`).join(' | ');
+              showToast(`${addedResults.length} itens adicionados (IA): ${summary}`, 'success');
+            }
+          }
+
+          if (failedResults.length > 0) {
+            showToast(failedResults.join(' • '), addedResults.length > 0 ? 'warning' : 'error');
+          }
+          return;
+        } catch (err) {
+          // Fallback silencioso para o motor offline
+        }
+      }
+
+      processRepCommand(rawText);
+    }
+
+    /* ==========================================================================
+       4B. MODO CÂMARA FRIA (CANAL CONTÍNUO BLUETOOTH + PALAVRA "REPOSITOR")
+       ========================================================================== */
+    let coldRoomActive = false;
+    let coldRecognition = null;
+    let isBotSpeaking = false;
+    let screenWakeLock = null;
+    let lastColdCommandStamp = '';
+    let lastColdCommandTime = 0;
+
+    async function requestColdWakeLock() {
+      const badge = document.getElementById('coldWakeLockBadge');
+      try {
+        if ('wakeLock' in navigator) {
+          screenWakeLock = await navigator.wakeLock.request('screen');
+          badge.textContent = 'Tela Bloqueada Ligada ✓';
+          screenWakeLock.addEventListener('release', () => {
+            if (coldRoomActive) badge.textContent = 'Tela Ativa';
+          });
+        } else {
+          badge.textContent = 'Modo Economia';
+        }
+      } catch (e) {
+        badge.textContent = 'Modo Economia';
+      }
+    }
+
+    function releaseColdWakeLock() {
+      if (screenWakeLock) {
+        try { screenWakeLock.release(); } catch (e) {}
+        screenWakeLock = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (coldRoomActive && document.visibilityState === 'visible') {
+        requestColdWakeLock();
+      }
+    });
+
+    function updateColdRoomPendingBadge() {
+      const pending = repList.filter(i => !i.done).length;
+      const el = document.getElementById('coldPendingBadge');
+      if (el) el.textContent = `${pending} ${pending === 1 ? 'pendente' : 'pendentes'}`;
+    }
+
+    function speakColdReply(text) {
+      const replyEl = document.getElementById('coldReplyText');
+      const statusEl = document.getElementById('coldStatusTitle');
+      const orbEl = document.getElementById('coldOrb');
+
+      if (replyEl) replyEl.textContent = text;
+
+      if (!('speechSynthesis' in window)) return;
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'pt-BR';
+        utter.rate = 1.05;
+
+        utter.onstart = () => {
+          isBotSpeaking = true;
+          if (orbEl) orbEl.classList.add('speaking');
+          if (statusEl) statusEl.textContent = 'Respondendo no fone...';
+          if (coldRecognition) {
+            try { coldRecognition.abort(); } catch (e) {}
+          }
+        };
+
+        utter.onend = () => {
+          isBotSpeaking = false;
+          if (orbEl) orbEl.classList.remove('speaking');
+          if (coldRoomActive) {
+            if (statusEl) statusEl.textContent = 'Escutando palavra "Repositor"...';
+            setTimeout(() => startColdRecognitionLoop(), 280);
+          }
+        };
+
+        utter.onerror = () => {
+          isBotSpeaking = false;
+          if (orbEl) orbEl.classList.remove('speaking');
+          if (coldRoomActive) {
+            setTimeout(() => startColdRecognitionLoop(), 350);
+          }
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        isBotSpeaking = false;
+      }
+    }
+
+    function startColdRoomHandsFree() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Reconhecimento de voz não suportado neste navegador.', 'error');
+        return;
+      }
+
+      if (isRecording && recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+
+      coldRoomActive = true;
+      updateColdRoomPendingBadge();
+      document.getElementById('coldRoomOverlay').classList.remove('hidden');
+      document.getElementById('coldHeardText').textContent = 'Aguardando...';
+      requestColdWakeLock();
+      speakColdReply('Modo câmara fria ativado. Diga Repositor antes do seu comando.');
+    }
+
+    function stopColdRoomHandsFree() {
+      coldRoomActive = false;
+      isBotSpeaking = false;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (coldRecognition) {
+        try { coldRecognition.abort(); } catch (e) {}
+        coldRecognition = null;
+      }
+      releaseColdWakeLock();
+      document.getElementById('coldRoomOverlay').classList.add('hidden');
+      renderRepList();
+    }
+
+    function startColdRecognitionLoop() {
+      if (!coldRoomActive || isBotSpeaking) return;
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      if (coldRecognition) {
+        try { coldRecognition.abort(); } catch (e) {}
+      }
+
+      coldRecognition = new SpeechRecognition();
+      coldRecognition.lang = 'pt-BR';
+      coldRecognition.continuous = true;
+      coldRecognition.interimResults = true;
+      coldRecognition.maxAlternatives = 1;
+
+      coldRecognition.onresult = (event) => {
+        if (!coldRoomActive || isBotSpeaking) return;
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript.trim();
+          const isFinal = event.results[i].isFinal;
+          document.getElementById('coldHeardText').textContent = transcript;
+
+          if (isFinal && transcript) {
+            handleColdRoomTranscript(transcript);
+          }
+        }
+      };
+
+      coldRecognition.onerror = (event) => {
+        if (!coldRoomActive) return;
+        if (event.error === 'not-allowed') {
+          showToast('Permissão de microfone negada.', 'error');
+          stopColdRoomHandsFree();
+        }
+      };
+
+      coldRecognition.onend = () => {
+        if (coldRoomActive && !isBotSpeaking) {
+          setTimeout(() => startColdRecognitionLoop(), 250);
+        }
+      };
+
+      try {
+        coldRecognition.start();
+      } catch (e) {}
+    }
+
+    async function interpretColdCommandWithGemini(commandBody, apiKey) {
+      const catalogSummary = productsDB.slice(0, 150).map(p => ({
+        id: p.id,
+        name: p.name,
+        cod: p.cod || '',
+        pesagem: p.pesagem || ''
+      }));
+
+      const currentRepSummary = repList.slice(0, 80).map(item => ({
+        productId: item.productId,
+        name: item.rawName,
+        qty: item.qty,
+        unit: item.unit,
+        done: Boolean(item.done)
+      }));
+
+      const prompt = `Você é o assistente de voz de um repositor dentro de uma câmara fria com luvas. Interprete o comando falado (que pode ter erros fonéticos do microfone como "perdeu" no lugar de "pernil") considerando o catálogo e a lista atual de reposição.
+Retorne APENAS JSON puro no formato:
+{
+  "intent": "query_qty" | "mark_done" | "list_pending" | "stop" | "unknown",
+  "productIds": ["id_exato_do_catalogo"]
+}
+
+Regras:
+- Se perguntar "o que falta repor", "o que falta abastecer", "quais itens faltam": intent = "list_pending", productIds = [].
+- Se perguntar quantidade/código de um produto (ex: "quantas galinhas falta abastecer", "quantas caixas de frango preciso"): intent = "query_qty", productIds = [id do produto].
+- Se disser que abasteceu/pegou/fez um ou mais produtos (ex: "galinha congelada abastecida", "frango e pernil feitos"): intent = "mark_done", productIds = [ids dos produtos].
+- Se pedir para encerrar/sair: intent = "stop".
+
+CATÁLOGO: ${JSON.stringify(catalogSummary)}
+LISTA DE REPOSIÇÃO ATUAL: ${JSON.stringify(currentRepSummary)}
+COMANDO: "${commandBody}"`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      };
+
+      const res = await callGeminiWithFallbackQueue(apiKey, payload);
+      const rawText = res.data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return cleanGeminiJsonResponse(rawText);
+    }
+
+    async function handleColdRoomTranscript(rawTranscript) {
+      const norm = normalizeForSearch(rawTranscript).replace(/[.,;!?]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const wakeMatch = norm.match(/\b(repositor|repositores|repor)\b\s*(.*)/i);
+      if (!wakeMatch) {
+        return;
+      }
+
+      const commandBody = (wakeMatch[2] || '').trim();
+      if (!commandBody) {
+        speakColdReply('Sim, pode falar.');
+        return;
+      }
+
+      const now = Date.now();
+      if (commandBody === lastColdCommandStamp && now - lastColdCommandTime < 3500) {
+        return;
+      }
+      lastColdCommandStamp = commandBody;
+      lastColdCommandTime = now;
+
+      // 1. Comando para encerrar o modo mãos-livres por voz
+      if (/^(encerrar|desligar|sair|parar escuta|fechar modo)/.test(commandBody)) {
+        speakColdReply('Encerrando modo câmara fria.');
+        setTimeout(() => stopColdRoomHandsFree(), 1600);
+        return;
+      }
+
+      // 2. Resumo geral do que falta repor/abastecer na lista (sem citar produto específico)
+      const isGeneralPendingQuery = /(o que|quais|que)\s+(?:ainda\s+)?(?:falta|faltam)\s+(?:pra\s+|para\s+)?(?:repor|abastecer|puxar|fazer)/.test(commandBody)
+        || /(lista de reposicao|itens pendentes|falta repor|falta puxar|falta abastecer)$/.test(commandBody);
+
+      if (isGeneralPendingQuery) {
+        const pending = repList.filter(i => !i.done);
+        if (pending.length === 0) {
+          speakColdReply('Sua lista de reposição está concluída. Não falta nenhum item.');
+          return;
+        }
+        const itemsText = pending.slice(0, 6).map(item => {
+          const uLabel = item.unit === 'CX' ? (item.qty === 1 ? 'caixa' : 'caixas') : (item.qty === 1 ? 'unidade' : 'unidades');
+          return `${item.qty} ${uLabel} de ${formatSpeechProductName(item.rawName)}`;
+        }).join(', ');
+        speakColdReply(`Faltam ${pending.length} ${pending.length === 1 ? 'item' : 'itens'}: ${itemsText}.`);
+        return;
+      }
+
+      // 3. Tenta interpretação inteligente via IA Gemini se estiver online com chave salva
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      if (apiKey && navigator.onLine && productsDB.length > 0) {
+        try {
+          const aiCmd = await interpretColdCommandWithGemini(commandBody, apiKey);
+          if (aiCmd.intent === 'stop') {
+            speakColdReply('Encerrando modo câmara fria.');
+            setTimeout(() => stopColdRoomHandsFree(), 1600);
+            return;
+          }
+          if (aiCmd.intent === 'list_pending') {
+            const pending = repList.filter(i => !i.done);
+            if (pending.length === 0) {
+              speakColdReply('Sua lista de reposição está concluída. Não falta nenhum item.');
+            } else {
+              const itemsText = pending.slice(0, 6).map(item => {
+                const uLabel = item.unit === 'CX' ? (item.qty === 1 ? 'caixa' : 'caixas') : (item.qty === 1 ? 'unidade' : 'unidades');
+                return `${item.qty} ${uLabel} de ${formatSpeechProductName(item.rawName)}`;
+              }).join(', ');
+              speakColdReply(`Faltam ${pending.length} ${pending.length === 1 ? 'item' : 'itens'}: ${itemsText}.`);
+            }
+            return;
+          }
+
+          const targetIds = Array.isArray(aiCmd.productIds)
+            ? aiCmd.productIds
+            : (aiCmd.productId ? [aiCmd.productId] : []);
+
+          if (targetIds.length > 0) {
+            if (aiCmd.intent === 'mark_done') {
+              const markedNames = [];
+              const notPendingNames = [];
+              for (const pid of targetIds) {
+                const matchedProd = productsDB.find(p => p.id === pid);
+                if (!matchedProd) continue;
+                const pendingIdx = repList.findIndex(i => !i.done && i.productId === matchedProd.id);
+                if (pendingIdx !== -1) {
+                  repList[pendingIdx].done = true;
+                  markedNames.push(formatSpeechProductName(matchedProd.name));
+                } else {
+                  notPendingNames.push(formatSpeechProductName(matchedProd.name));
+                }
+              }
+
+              if (markedNames.length > 0) {
+                persistRepList();
+                renderRepList();
+                updateColdRoomPendingBadge();
+                speakColdReply(`${markedNames.join(' e ')} ${markedNames.length > 1 ? 'marcados como abastecidos' : 'marcado como abastecido'}.`);
+                return;
+              } else if (notPendingNames.length > 0) {
+                speakColdReply(`${notPendingNames.join(' e ')} não estava pendente na lista.`);
+                return;
+              }
+            }
+
+            if (aiCmd.intent === 'query_qty') {
+              const matchedProd = productsDB.find(p => p.id === targetIds[0]);
+              if (matchedProd) {
+                const spokenName = formatSpeechProductName(matchedProd.name);
+                const pendingMatches = repList.filter(i => !i.done && i.productId === matchedProd.id);
+                if (pendingMatches.length > 0) {
+                  const summaryParts = pendingMatches.map(m => {
+                    const uLabel = m.unit === 'CX' ? (m.qty === 1 ? 'caixa' : 'caixas') : (m.qty === 1 ? 'unidade' : 'unidades');
+                    return `${m.qty} ${uLabel}`;
+                  }).join(' e ');
+                  const codeTip = matchedProd.type === 'pesado'
+                    ? `código da balança ${matchedProd.pesagem}`
+                    : (matchedProd.cod ? `código ${matchedProd.cod}` : '');
+                  speakColdReply(`Faltam ${summaryParts} de ${spokenName}${codeTip ? ', ' + codeTip : ''}.`);
+                } else {
+                  const doneMatches = repList.filter(i => i.done && i.productId === matchedProd.id);
+                  if (doneMatches.length > 0) {
+                    speakColdReply(`${spokenName} já foi marcado como abastecido na lista.`);
+                  } else {
+                    const codeTip = matchedProd.type === 'pesado'
+                      ? `O código da balança é ${matchedProd.pesagem}.`
+                      : (matchedProd.cod ? `O código interno é ${matchedProd.cod}.` : '');
+                    speakColdReply(`Não há pedido pendente de ${spokenName} na lista. ${codeTip}`);
+                  }
+                }
+                return;
+              }
+            }
+          }
+        } catch (e) {
+          // Segue para o leitor offline abaixo
+        }
+      }
+
+      // 4. Fallback Offline: Pergunta de quantidade ou código (priorizado antes da baixa para não confundir "falta abastecer" com "abastecida")
+      const isQuestion = /^(quantas|quantos|qual|quais|quanto|tem|preciso|falta|faltam)/.test(commandBody)
+        || /\b(quantas|quantos|quanto|preciso|falta|faltam|codigo|balanca)\b/.test(commandBody);
+
+      if (isQuestion) {
+        const cleanedProdQuery = commandBody
+          .replace(/\b(quantas|quantos|quanto|qual|quais|caixas?|unidades?|de|do|da|dos|das|eu|ainda|ja|preciso|puxar|repor|abastecer|abastecidas?|abastecidos?|fazer|falta|faltam|tem|na|lista|codigo|balanca|pesagem|pra|para)\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!cleanedProdQuery) {
+          const pending = repList.filter(i => !i.done);
+          if (pending.length === 0) {
+            speakColdReply('Sua lista de reposição está concluída. Não falta nenhum item.');
+          } else {
+            const itemsText = pending.slice(0, 6).map(item => {
+              const uLabel = item.unit === 'CX' ? (item.qty === 1 ? 'caixa' : 'caixas') : (item.qty === 1 ? 'unidade' : 'unidades');
+              return `${item.qty} ${uLabel} de ${formatSpeechProductName(item.rawName)}`;
+            }).join(', ');
+            speakColdReply(`Faltam ${pending.length} ${pending.length === 1 ? 'item' : 'itens'}: ${itemsText}.`);
+          }
+          return;
+        }
+
+        const ranked = rankMatchingProducts(cleanedProdQuery);
+        if (ranked.length === 0) {
+          speakColdReply(`Produto inválido ou não cadastrado: ${cleanedProdQuery}.`);
+          return;
+        }
+
+        const prod = ranked[0].product;
+        const spokenName = formatSpeechProductName(prod.name);
+        const pendingMatches = repList.filter(i => !i.done && i.productId === prod.id);
+
+        if (pendingMatches.length > 0) {
+          const summaryParts = pendingMatches.map(m => {
+            const uLabel = m.unit === 'CX' ? (m.qty === 1 ? 'caixa' : 'caixas') : (m.qty === 1 ? 'unidade' : 'unidades');
+            return `${m.qty} ${uLabel}`;
+          }).join(' e ');
+          const codeTip = prod.type === 'pesado'
+            ? `código da balança ${prod.pesagem}`
+            : (prod.cod ? `código ${prod.cod}` : '');
+          speakColdReply(`Faltam ${summaryParts} de ${spokenName}${codeTip ? ', ' + codeTip : ''}.`);
+        } else {
+          const doneMatches = repList.filter(i => i.done && i.productId === prod.id);
+          if (doneMatches.length > 0) {
+            speakColdReply(`${spokenName} já foi marcado como abastecido na lista.`);
+          } else {
+            const codeTip = prod.type === 'pesado'
+              ? `O código da balança é ${prod.pesagem}.`
+              : (prod.cod ? `O código interno é ${prod.cod}.` : '');
+            speakColdReply(`Não há pedido pendente de ${spokenName} na lista. ${codeTip}`);
+          }
+        }
+        return;
+      }
+
+      // 5. Fallback Offline: Dar baixa / concluir item ("galinha congelada abastecida" ou "feito")
+      const doneSuffixRegex = /\b(abastecida|abastecido|abastecidas|abastecidos|feito|feita|feitos|feitas|concluido|concluida|pronto|pronta|ja peguei|peguei|reposto|reposta)\b/g;
+      if (doneSuffixRegex.test(commandBody)) {
+        const prodQuery = commandBody
+          .replace(doneSuffixRegex, '')
+          .replace(/\b(ja|esta|estao|foi|foram|item|produto|o|a|os|as)\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!prodQuery) {
+          speakColdReply('Não entendi qual produto foi abastecido.');
+          return;
+        }
+
+        const ranked = rankMatchingProducts(prodQuery);
+        if (ranked.length === 0) {
+          speakColdReply(`Produto inválido ou não encontrado: ${prodQuery}.`);
+          return;
+        }
+
+        const matchedProd = ranked[0].product;
+        const pendingIdx = repList.findIndex(i => !i.done && i.productId === matchedProd.id);
+
+        if (pendingIdx !== -1) {
+          repList[pendingIdx].done = true;
+          persistRepList();
+          renderRepList();
+          updateColdRoomPendingBadge();
+          speakColdReply(`${formatSpeechProductName(matchedProd.name)} marcada como abastecida.`);
+        } else {
+          const alreadyDone = repList.some(i => i.done && i.productId === matchedProd.id);
+          if (alreadyDone) {
+            speakColdReply(`${formatSpeechProductName(matchedProd.name)} já estava marcada como concluída.`);
+          } else {
+            speakColdReply(`${formatSpeechProductName(matchedProd.name)} não estava na sua lista pendente.`);
+          }
+        }
+        return;
+      }
+
+      speakColdReply('Não entendi o comando. Pergunte quantas caixas precisa, o que falta repor, ou diga o produto seguido de abastecida.');
+    }
+
+    function formatSpeechProductName(name) {
+      return (name || '')
+        .replace(/\.KG\b/gi, ' quilo')
+        .replace(/\bKG\b/gi, 'quilo')
+        .replace(/\bCONG\.?\b/gi, 'congelada')
+        .replace(/\bS\/O\b/gi, 'sem osso')
+        .replace(/\bTEMP\.?\b/gi, 'temperado')
+        .replace(/\bIOG\.NAT\.?\b/gi, 'iogurte natural')
+        .toLowerCase();
+    }
+
+    function replaceSpokenNumberWords(str) {
+      const wordToNum = {
+        'um': '1', 'uma': '1', 'dois': '2', 'duas': '2', 'tres': '3', 'quatro': '4',
+        'cinco': '5', 'seis': '6', 'meia': '6', 'sete': '7', 'oito': '8', 'nove': '9',
+        'dez': '10', 'onze': '11', 'doze': '12', 'treze': '13', 'quatorze': '14',
+        'catorze': '14', 'quinze': '15', 'dezesseis': '16', 'dezessete': '17',
+        'dezoito': '18', 'dezenove': '19', 'vinte': '20', 'trinta': '30',
+        'quarenta': '40', 'cinquenta': '50', 'sessenta': '60', 'setenta': '70',
+        'oitenta': '80', 'noventa': '90', 'cem': '100'
+      };
+      return str.replace(/\b([a-z]+)\b/g, (m) => wordToNum[m] || m);
+    }
+
+    function phoneticSkeletonPtBr(word) {
+      return (word || '')
+        .toLowerCase()
+        .replace(/lh/g, 'l')
+        .replace(/nh/g, 'n')
+        .replace(/ch/g, 'x')
+        .replace(/sh/g, 'x')
+        .replace(/qu([ei])/g, 'k$1')
+        .replace(/c([ei])/g, 's$1')
+        .replace(/[cqk]/g, 'k')
+        .replace(/g([ei])/g, 'j$1')
+        .replace(/z/g, 's')
+        .replace(/ss/g, 's')
+        .replace(/[ou]$/g, 'u')
+        .replace(/[ei]$/g, 'i')
+        .replace(/l\b/g, 'u')
+        .replace(/r\b/g, '');
+    }
+
+    function splitMultipleRepItems(rawText) {
+      let text = normalizeForSearch(rawText);
+      text = text.replace(/^(adicione|adicionar|adiciona|coloca|coloque|colocar|poe|por|bota|botar|pega|pegar|puxa|puxar|preciso de|preciso|quero|lista)\b\s*/i, '');
+      text = replaceSpokenNumberWords(text);
+
+      const primaryParts = text
+        .split(/\s*[,;]+\s*|\s+\b(?:mais|tambem)\b\s+|\s+\be\b\s+(?=\d+\b)|(?<=\b\d+(?:\s+(?:caixas?|cxs?|fardos?|fds?|unidades?|uns?|pacotes?|pcts?|pecas?|pcs?))?)\s+\be\b\s+/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const finalSegments = [];
+      const unitPattern = '(?:caixas?|cxs?|fardos?|fds?|unidades?|uns?|pacotes?|pcts?|pecas?|pcs?)';
+
+      for (const part of primaryParts) {
+        const numMatches = [...part.matchAll(/\b\d{1,3}\b/g)];
+        if (numMatches.length <= 1) {
+          finalSegments.push(part);
+          continue;
+        }
+
+        const startsWithNumber = /^\d{1,3}\b/.test(part);
+
+        if (startsWithNumber) {
+          const splitByLeadingQty = part
+            .split(new RegExp(`(?=\\b\\d{1,3}\\b(?:\\s+${unitPattern}\\b)?)`, 'i'))
+            .map(s => s.trim())
+            .filter(Boolean);
+          finalSegments.push(...splitByLeadingQty);
+        } else {
+          const splitAfterTrailingQty = part
+            .split(new RegExp(`(?<=\\b\\d{1,3}(?:\\s+${unitPattern})?)\\s+(?=[a-z])`, 'i'))
+            .map(s => s.trim())
+            .filter(Boolean);
+          finalSegments.push(...splitAfterTrailingQty);
+        }
+      }
+
+      return finalSegments.length > 0 ? finalSegments : [text];
+    }
+
+    function parseRepCommandText(rawText) {
+      let text = normalizeForSearch(rawText).replace(/[.,;!?]+/g, ' ').replace(/\s+/g, ' ').trim();
+      text = text.replace(/^(adicione|adicionar|adiciona|coloca|coloque|colocar|poe|por|bota|botar|pega|pegar|puxa|puxar|preciso de|preciso|quero|lista)\b\s*/i, '');
+      text = replaceSpokenNumberWords(text);
+
+      // Se digitar apenas números (ex: "68679", "8122", "13240"), trata como busca por COD / Pesagem / EAN com qty = 1
+      if (/^\d+$/.test(text)) {
+        return { qty: 1, unit: defaultRepUnit, query: text, qtyFound: false, bareNumber: text };
+      }
+
+      let qty = 1;
+      let qtyFound = false;
+      let unit = defaultRepUnit;
+      let explicitCodeDigits = '';
+
+      const parseUnitWord = (uWord) => {
+        const u = (uWord || '').toLowerCase();
+        if (u.startsWith('caixa') || u.startsWith('cx') || u.startsWith('fardo') || u.startsWith('fd')) {
+          return 'CX';
+        }
+        return 'UN';
+      };
+
+      // Captura menção explícita de código (ex: "cod 68679", "codigo 8122", "20 cx cod 68679")
+      const explicitCodeMatch = text.match(/\b(?:cod|codigo|balanca|pesagem|ean)\s*(\d{2,13})\b/i);
+      if (explicitCodeMatch) {
+        explicitCodeDigits = explicitCodeMatch[1];
+        text = text.replace(explicitCodeMatch[0], ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      // 1. Procura quantidade + unidade explícita em qualquer posição ("20 caixas pernil", "pernil 20 caixas", "pernil 20 cx nobre")
+      const qtyUnitRegex = /\b(\d+)\s*(caixas?|cxs?|fardos?|fds?|unidades?|uns?|pacotes?|pcts?|pecas?|pcs?)\b/i;
+      const qtyUnitMatch = text.match(qtyUnitRegex);
+
+      if (qtyUnitMatch) {
+        qty = Math.max(1, parseInt(qtyUnitMatch[1], 10));
+        qtyFound = true;
+        unit = parseUnitWord(qtyUnitMatch[2]);
+        text = text.replace(qtyUnitMatch[0], ' ').replace(/\s+/g, ' ').trim();
+      } else if (!explicitCodeDigits) {
+        // Verifica se existe número de 2 a 13 dígitos isolado que corresponde a um COD / Pesagem / EAN cadastrado
+        const tokens = text.split(' ').filter(Boolean);
+        const codeTokenIdx = tokens.findIndex(tok => /^\d{2,13}$/.test(tok) && productsDB.some(p =>
+          (p.cod && p.cod === tok) ||
+          (p.pesagem && p.pesagem === tok) ||
+          (p.ean13 && p.ean13 === tok)
+        ));
+
+        if (codeTokenIdx !== -1) {
+          explicitCodeDigits = tokens[codeTokenIdx];
+          tokens.splice(codeTokenIdx, 1);
+          text = tokens.join(' ').trim();
+        }
+      }
+
+      // 2. Se ainda não achou quantidade explícita, procura número solto no início ou no fim
+      if (!qtyFound && text) {
+        const leadingNum = text.match(/^(\d{1,3})\b\s*(.*)$/);
+        const trailingNum = text.match(/^(.*?)\s*\b(\d{1,3})$/);
+
+        if (leadingNum && leadingNum[2].trim().length > 0) {
+          qty = Math.max(1, parseInt(leadingNum[1], 10));
+          qtyFound = true;
+          text = leadingNum[2].trim();
+        } else if (trailingNum && trailingNum[1].trim().length > 0) {
+          qty = Math.max(1, parseInt(trailingNum[2], 10));
+          qtyFound = true;
+          text = trailingNum[1].trim();
+        }
+      }
+
+      // Remove preposições e palavras de preenchimento comuns ("de", "marca", "tipo")
+      const cleanedQuery = [
+        explicitCodeDigits,
+        text
+          .replace(/\b(marca|tipo|de|da|do|das|dos|um|uma)\b/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+      ].filter(Boolean).join(' ').trim();
+
+      return {
+        qty,
+        unit,
+        query: cleanedQuery || explicitCodeDigits || text,
+        qtyFound,
+        bareNumber: explicitCodeDigits || ''
+      };
+    }
+
+    function rankMatchingProducts(query) {
+      const normQ = normalizeForSearch(query);
+      if (!normQ) return [];
+
+      const qTokens = normQ.split(' ').filter(t => t.length >= 2);
+      const exactDigits = normQ.replace(/\D/g, '');
+
+      const scored = productsDB.map(prod => {
+        let score = 0;
+        const normName = normalizeForSearch(prod.name);
+        const nameTokens = normName.split(' ').filter(Boolean);
+
+        // Correspondência exata por COD, Código de Pesagem (Balança) ou EAN-13
+        if (exactDigits.length >= 2) {
+          if (prod.cod && prod.cod === exactDigits) score += 260;
+          else if (prod.pesagem && prod.pesagem === exactDigits) score += 260;
+          else if (prod.ean13 && prod.ean13 === exactDigits) score += 260;
+          else if (prod.cod && prod.cod.startsWith(exactDigits)) score += 150;
+          else if (prod.pesagem && prod.pesagem.startsWith(exactDigits)) score += 150;
+          else if (prod.ean13 && prod.ean13.startsWith(exactDigits)) score += 140;
+          else if (prod.cod && prod.cod.includes(exactDigits)) score += 100;
+          else if (prod.pesagem && prod.pesagem.includes(exactDigits)) score += 100;
+        }
+
+        if (normName === normQ) score += 160;
+        else if (normName.startsWith(normQ)) score += 110;
+        else if (normName.includes(normQ)) score += 85;
+
+        let matchedTokens = 0;
+        for (const qt of qTokens) {
+          if (/^\d+$/.test(qt)) {
+            if ((prod.cod && prod.cod === qt) || (prod.pesagem && prod.pesagem === qt) || (prod.ean13 && prod.ean13 === qt)) {
+              score += 180;
+              matchedTokens++;
+              continue;
+            }
+            if ((prod.cod && prod.cod.startsWith(qt)) || (prod.pesagem && prod.pesagem.startsWith(qt))) {
+              score += 110;
+              matchedTokens++;
+              continue;
+            }
+          }
+
+          if (nameTokens.some(nt => nt === qt)) {
+            score += 45;
+            matchedTokens++;
+          } else if (nameTokens.some(nt => nt.startsWith(qt) || (qt.length >= 4 && nt.includes(qt)))) {
+            score += 32;
+            matchedTokens++;
+          } else {
+            const qtSkel = phoneticSkeletonPtBr(qt);
+            const fuzzyHit = nameTokens.some(nt => {
+              if (nt.length < 3 || qt.length < 3) return false;
+              const ntSkel = phoneticSkeletonPtBr(nt);
+              if (qtSkel.length >= 3 && ntSkel.startsWith(qtSkel.slice(0, 4))) return true;
+              const maxDist = qt.length >= 6 ? 2 : 1;
+              return levenshteinDistance(qt, nt) <= maxDist || levenshteinDistance(qtSkel, ntSkel) <= maxDist;
+            });
+            if (fuzzyHit) {
+              score += 24;
+              matchedTokens++;
+            }
+          }
+        }
+
+        if (qTokens.length > 0 && matchedTokens === qTokens.length) {
+          score += 55;
+        }
+
+        return { product: prod, score };
+      });
+
+      return scored
+        .filter(item => item.score >= 24)
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function handleRepInputAutocomplete(val) {
+      const box = document.getElementById('repAutocompleteList');
+      const trimmed = (val || '').trim();
+      if (trimmed.length < 2) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const parsed = parseRepCommandText(trimmed);
+      let matches = rankMatchingProducts(parsed.query);
+
+      // Se digitou apenas dígitos (ex: "68" ou "132"), mostra todos os produtos cujo COD, Pesagem ou EAN comecem/contenham esses dígitos
+      if (matches.length === 0 && /^\d{2,}$/.test(trimmed)) {
+        const digits = trimmed.replace(/\D/g, '');
+        matches = productsDB
+          .filter(p =>
+            (p.cod && p.cod.includes(digits)) ||
+            (p.pesagem && p.pesagem.includes(digits)) ||
+            (p.ean13 && p.ean13.includes(digits))
+          )
+          .map(product => ({ product, score: 100 }));
+      }
+
+      matches = matches.slice(0, 6);
+
+      if (matches.length === 0) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.innerHTML = matches.map(m => {
+        const p = m.product;
+        const codeTag = p.type === 'pesado'
+          ? `⚖️ Balança: ${p.pesagem}`
+          : `EAN: ${p.ean13}`;
+        const codBadge = p.cod ? ` • COD: ${p.cod}` : '';
+        return `
+          <button type="button" class="auto-item" onclick="selectAutocompleteProduct('${p.id}')">
+            <div style="min-width: 0;">
+              <div style="font-size: 13px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(p.name)}</div>
+              <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">${escapeHtml(codeTag + codBadge)}</div>
+            </div>
+            <span style="font-size: 11px; font-weight: 800; color: var(--amber); flex-shrink: 0;">+${parsed.qty} ${parsed.unit}</span>
+          </button>
+        `;
+      }).join('');
+
+      box.classList.remove('hidden');
+    }
+
+    function selectAutocompleteProduct(productId) {
+      const input = document.getElementById('repInput');
+      const parsed = parseRepCommandText(input.value);
+      const prod = productsDB.find(p => p.id === productId);
+      if (!prod) return;
+
+      addRepItemDirect(prod, parsed.qty, parsed.unit);
+      input.value = '';
+      document.getElementById('repAutocompleteList').classList.add('hidden');
+    }
+
+    function submitRepInput() {
+      const input = document.getElementById('repInput');
+      const val = input.value.trim();
+      if (!val) return;
+      processRepCommandSmart(val);
+      input.value = '';
+      document.getElementById('repAutocompleteList').classList.add('hidden');
+    }
+
+    function addRepItemDirect(prod, qty = 1, unit = defaultRepUnit) {
+      const existingIdx = repList.findIndex(item => !item.done && item.productId === prod.id && item.unit === unit);
+      if (existingIdx !== -1) {
+        repList[existingIdx].qty += qty;
+        persistRepList();
+        renderRepList();
+        showToast(`Somado: ${repList[existingIdx].qty} ${unit} • ${prod.name}`, 'success');
+        return;
+      }
+
+      repList.unshift({
+        id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        qty,
+        unit,
+        rawName: prod.name,
+        productId: prod.id,
+        productSnapshot: { ...prod },
+        altSuggestions: [],
+        done: false,
+        createdAt: Date.now()
+      });
+
+      persistRepList();
+      renderRepList();
+      showToast(`Adicionado: ${qty} ${unit} • ${prod.name}`, 'success');
+    }
+
+    function processRepCommand(rawText) {
+      const segments = splitMultipleRepItems(rawText);
+      const addedResults = [];
+      const failedResults = [];
+
+      for (const seg of segments) {
+        const parsed = parseRepCommandText(seg);
+        if (!parsed.query) continue;
+
+        const matches = rankMatchingProducts(parsed.query);
+        const topMatch = matches.length > 0 ? matches[0].product : null;
+
+        if (!topMatch) {
+          failedResults.push(`Não cadastrado: "${parsed.query.toUpperCase()}"`);
+          continue;
+        }
+
+        const altSuggestions = matches.slice(1, 3).map(m => m.product);
+        const existingIdx = repList.findIndex(item =>
+          !item.done && item.unit === parsed.unit && item.productId === topMatch.id
+        );
+
+        if (existingIdx !== -1) {
+          repList[existingIdx].qty += parsed.qty;
+          addedResults.push({
+            summed: true,
+            qty: repList[existingIdx].qty,
+            unit: parsed.unit,
+            name: topMatch.name
+          });
+        } else {
+          repList.unshift({
+            id: 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            qty: parsed.qty,
+            unit: parsed.unit,
+            rawName: topMatch.name,
+            productId: topMatch.id,
+            productSnapshot: { ...topMatch },
+            altSuggestions,
+            done: false,
+            createdAt: Date.now()
+          });
+          addedResults.push({
+            summed: false,
+            qty: parsed.qty,
+            unit: parsed.unit,
+            name: topMatch.name
+          });
+        }
+      }
+
+      if (addedResults.length > 0) {
+        persistRepList();
+        renderRepList();
+
+        if (addedResults.length === 1) {
+          const r = addedResults[0];
+          showToast(`${r.summed ? 'Somado' : 'Adicionado'}: ${r.qty} ${r.unit} • ${r.name}`, 'success');
+        } else {
+          const summary = addedResults.map(r => `${r.qty} ${r.unit} ${r.name}`).join(' | ');
+          showToast(`${addedResults.length} itens adicionados: ${summary}`, 'success');
+        }
+      }
+
+      if (failedResults.length > 0) {
+        showToast(failedResults.join(' • ') + '. Informe um produto cadastrado.', addedResults.length > 0 ? 'warning' : 'error');
+      }
+    }
+
+    function toggleRepItemDone(id) {
+      const idx = repList.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      repList[idx].done = !repList[idx].done;
+      persistRepList();
+      renderRepList();
+    }
+
+    function adjustRepItemQty(id, delta) {
+      const idx = repList.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const next = repList[idx].qty + delta;
+      if (next <= 0) {
+        repList.splice(idx, 1);
+      } else {
+        repList[idx].qty = next;
+      }
+      persistRepList();
+      renderRepList();
+    }
+
+    function toggleRepItemUnit(id) {
+      const idx = repList.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      repList[idx].unit = repList[idx].unit === 'CX' ? 'UN' : 'CX';
+      persistRepList();
+      renderRepList();
+    }
+
+    function swapRepAlternative(repId, prodId) {
+      const idx = repList.findIndex(i => i.id === repId);
+      const prod = productsDB.find(p => p.id === prodId);
+      if (idx === -1 || !prod) return;
+
+      const currentProd = repList[idx].productSnapshot;
+      repList[idx].productId = prod.id;
+      repList[idx].productSnapshot = { ...prod };
+      repList[idx].rawName = prod.name;
+      repList[idx].altSuggestions = (repList[idx].altSuggestions || [])
+        .filter(a => a.id !== prod.id)
+        .concat(currentProd ? [currentProd] : []);
+
+      persistRepList();
+      renderRepList();
+      showToast(`Trocado para: ${prod.name}`, 'info');
+    }
+
+    function deleteRepItem(id) {
+      repList = repList.filter(i => i.id !== id);
+      persistRepList();
+      renderRepList();
+    }
+
+    function clearCompletedRep() {
+      const doneCount = repList.filter(i => i.done).length;
+      if (doneCount === 0) {
+        showToast('Nenhum item concluído para limpar.', 'info');
+        return;
+      }
+      repList = repList.filter(i => !i.done);
+      persistRepList();
+      renderRepList();
+      showToast(`${doneCount} ${doneCount === 1 ? 'item concluído removido' : 'itens concluídos removidos'}.`, 'success');
+    }
+
+    function renderRepList() {
+      const container = document.getElementById('repListContainer');
+      const countBadge = document.getElementById('repCountBadge');
+      const summaryEl = document.getElementById('repPendingSummary');
+
+      const pendingCount = repList.filter(i => !i.done).length;
+      countBadge.textContent = pendingCount;
+      summaryEl.textContent = repList.length === 0
+        ? 'Fale ou digite um item acima'
+        : `${pendingCount} pendente(s) • ${repList.length - pendingCount} concluído(s)`;
+
+      if (repList.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box">
+            <p style="font-size: 14px; font-weight: 800; color: #e2e8f0;">Lista de reposição vazia</p>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+              Aperte o botão laranja acima ou digite o nome, <strong style="color: var(--amber);">COD</strong> ou <strong style="color: var(--sky);">Cód. Balança</strong>
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...repList].sort((a, b) => Number(a.done) - Number(b.done));
+
+      container.innerHTML = sorted.map(item => {
+        const liveProd = item.productId
+          ? (productsDB.find(p => p.id === item.productId) || item.productSnapshot)
+          : item.productSnapshot;
+
+        const title = liveProd ? liveProd.name : item.rawName.toUpperCase();
+        const isPesado = liveProd && liveProd.type === 'pesado';
+
+        let codeBadgesHtml = '';
+        if (liveProd) {
+          if (isPesado) {
+            codeBadgesHtml += `<span class="badge-pill badge-amber" style="font-family: var(--font-mono); font-size: 11px;">⚖️ BALANÇA: ${escapeHtml(liveProd.pesagem)}</span>`;
+          } else {
+            codeBadgesHtml += `<span class="badge-pill badge-sky" style="font-family: var(--font-mono); font-size: 11px;">EAN: ${escapeHtml(liveProd.ean13)}</span>`;
+          }
+          if (liveProd.cod) {
+            codeBadgesHtml += `<span class="code-chip">COD: ${escapeHtml(liveProd.cod)}</span>`;
+          }
+        }
+
+        let altHtml = '';
+        if (!item.done && item.altSuggestions && item.altSuggestions.length > 0) {
+          altHtml = `
+            <div style="margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;">
+              <span style="font-size: 11px; color: var(--text-muted);">Ou:</span>
+              ${item.altSuggestions.map(alt => `
+                <button type="button" onclick="swapRepAlternative('${item.id}', '${alt.id}')" style="font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; background: var(--bg-800); border: 1px solid var(--border-light); color: #cbd5e1;">
+                  ${escapeHtml(alt.name.slice(0, 26))}
+                </button>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rep-card ${item.done ? 'done' : ''}">
+            <div class="rep-top">
+              <button type="button" onclick="toggleRepItemDone('${item.id}')" aria-label="Concluir" class="check-box-btn ${item.done ? 'checked' : ''}">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+
+              <div class="rep-info">
+                <div class="rep-title">${escapeHtml(title)}</div>
+                <div class="meta-tags">${codeBadgesHtml}</div>
+                ${altHtml}
+              </div>
+
+              <button type="button" onclick="deleteRepItem('${item.id}')" aria-label="Remover" style="padding: 4px; color: var(--text-dim);">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="rep-bottom">
+              <div class="qty-stepper">
+                <button type="button" onclick="adjustRepItemQty('${item.id}', -1)" class="qty-btn">−</button>
+                <span class="qty-val">${item.qty}</span>
+                <button type="button" onclick="adjustRepItemQty('${item.id}', 1)" class="qty-btn">+</button>
+              </div>
+
+              <button type="button" onclick="toggleRepItemUnit('${item.id}')" style="padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 900; border: 1px solid ${item.unit === 'CX' ? 'rgba(245,158,11,0.45)' : 'rgba(56,189,248,0.45)'}; background: ${item.unit === 'CX' ? 'var(--amber-soft)' : 'var(--sky-soft)'}; color: ${item.unit === 'CX' ? '#fcd34d' : '#7dd3fc'};">
+                ${item.unit === 'CX' ? 'CX (Caixas)' : 'UN (Unidades)'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyRepListWhatsApp() {
+      const pending = repList.filter(i => !i.done);
+      if (pending.length === 0) {
+        showToast('Nenhum item pendente para copiar.', 'warning');
+        return;
+      }
+
+      const lines = ['*LISTA DE REPOSIÇÃO — TURNO*', ''];
+      pending.forEach((item, idx) => {
+        const prod = item.productId ? (productsDB.find(p => p.id === item.productId) || item.productSnapshot) : item.productSnapshot;
+        const name = prod ? prod.name : item.rawName.toUpperCase();
+        const codeInfo = prod
+          ? (prod.type === 'pesado'
+              ? ` | Balança: ${prod.pesagem}${prod.cod ? ' | COD: ' + prod.cod : ''}`
+              : ` | EAN: ${prod.ean13}${prod.cod ? ' | COD: ' + prod.cod : ''}`)
+          : '';
+        lines.push(`${idx + 1}. *${item.qty} ${item.unit}* — ${name}${codeInfo}`);
+      });
+
+      const finalMsg = lines.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = finalMsg;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Lista copiada! Cole no WhatsApp.', 'success');
+      } catch (e) {
+        showToast('Não foi possível copiar automaticamente.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       5. MODO 2: EDITOR INTERATIVO DE RECORTE + OCR OFFLINE + IA GEMINI
+       ========================================================================== */
+    const cropState = {
+      img: null,
+      rotation: 0,
+      rect: { x: 0.08, y: 0.12, w: 0.84, h: 0.76 },
+      dragMode: null,
+      startX: 0,
+      startY: 0,
+      startRect: null
+    };
+
+    function updateOcrModeBadge() {
+      const key = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+      const indicator = document.getElementById('ocrModeIndicator');
+      const voiceBadge = document.getElementById('voiceAiBadge');
+
+      if (key && navigator.onLine) {
+        indicator.textContent = 'IA + OCR Offline';
+        indicator.className = 'badge-pill badge-sky';
+        if (voiceBadge) {
+          voiceBadge.textContent = 'Voz IA Ativa';
+          voiceBadge.className = 'badge-pill badge-sky';
+        }
+      } else {
+        indicator.textContent = 'OCR 100% Offline';
+        indicator.className = 'badge-pill badge-emerald';
+        if (voiceBadge) {
+          voiceBadge.textContent = 'Voz Offline';
+          voiceBadge.className = 'badge-pill badge-emerald';
+        }
+      }
+    }
+
+    function handleLabelImageSelected(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          cropState.img = img;
+          cropState.rotation = 0;
+          cropState.rect = { x: 0.08, y: 0.12, w: 0.84, h: 0.76 };
+          document.getElementById('productForm').classList.add('hidden');
+          document.getElementById('cropperPanel').classList.remove('hidden');
+          renderCropCanvas();
+          runReadCroppedLabel();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getRotatedSourceCanvas() {
+      const img = cropState.img;
+      const rot = ((cropState.rotation % 360) + 360) % 360;
+      const maxDim = 1500;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+
+      if (Math.max(w, h) > maxDim) {
+        const scale = maxDim / Math.max(w, h);
+        w = Math.round(w * scale);
+        h = Math.round(h * scale);
+      }
+
+      const off = document.createElement('canvas');
+      off.width = (rot === 90 || rot === 270) ? h : w;
+      off.height = (rot === 90 || rot === 270) ? w : h;
+
+      const ctx = off.getContext('2d');
+      ctx.translate(off.width / 2, off.height / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.drawImage(img, -w / 2, -h / 2, w, h);
+      return off;
+    }
+
+    function renderCropCanvas() {
+      if (!cropState.img) return;
+      const src = getRotatedSourceCanvas();
+      const canvas = document.getElementById('cropCanvas');
+      const dispMaxW = 460;
+      const scale = Math.min(1, dispMaxW / src.width);
+
+      canvas.width = Math.round(src.width * scale);
+      canvas.height = Math.round(src.height * scale);
+
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+
+      const rx = cropState.rect.x * canvas.width;
+      const ry = cropState.rect.y * canvas.height;
+      const rw = cropState.rect.w * canvas.width;
+      const rh = cropState.rect.h * canvas.height;
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+      ctx.fillRect(0, 0, canvas.width, ry);
+      ctx.fillRect(0, ry + rh, canvas.width, canvas.height - (ry + rh));
+      ctx.fillRect(0, ry, rx, rh);
+      ctx.fillRect(rx + rw, ry, canvas.width - (rx + rw), rh);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(rx, ry, rw, rh);
+
+      const handles = [
+        [rx, ry],
+        [rx + rw, ry],
+        [rx, ry + rh],
+        [rx + rw, ry + rh]
+      ];
+      ctx.fillStyle = '#f59e0b';
+      for (const [hx, hy] of handles) {
+        ctx.beginPath();
+        ctx.arc(hx, hy, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function rotateEditorImage(deg) {
+      cropState.rotation = (cropState.rotation + deg) % 360;
+      renderCropCanvas();
+    }
+
+    function initCropperEvents() {
+      const canvas = document.getElementById('cropCanvas');
+
+      const getNormPoint = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+          y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+        };
+      };
+
+      const onDown = (clientX, clientY) => {
+        const p = getNormPoint(clientX, clientY);
+        const r = cropState.rect;
+        const tol = 0.08;
+
+        if (Math.hypot(p.x - r.x, p.y - r.y) < tol) cropState.dragMode = 'nw';
+        else if (Math.hypot(p.x - (r.x + r.w), p.y - r.y) < tol) cropState.dragMode = 'ne';
+        else if (Math.hypot(p.x - r.x, p.y - (r.y + r.h)) < tol) cropState.dragMode = 'sw';
+        else if (Math.hypot(p.x - (r.x + r.w), p.y - (r.y + r.h)) < tol) cropState.dragMode = 'se';
+        else if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h) cropState.dragMode = 'move';
+        else cropState.dragMode = null;
+
+        cropState.startX = p.x;
+        cropState.startY = p.y;
+        cropState.startRect = { ...r };
+      };
+
+      const onMove = (clientX, clientY) => {
+        if (!cropState.dragMode) return;
+        const p = getNormPoint(clientX, clientY);
+        const dx = p.x - cropState.startX;
+        const dy = p.y - cropState.startY;
+        const s = cropState.startRect;
+        const minSize = 0.14;
+        let { x, y, w, h } = s;
+
+        if (cropState.dragMode === 'move') {
+          x = Math.max(0, Math.min(1 - w, s.x + dx));
+          y = Math.max(0, Math.min(1 - h, s.y + dy));
+        } else if (cropState.dragMode === 'nw') {
+          const nx = Math.max(0, Math.min(s.x + s.w - minSize, s.x + dx));
+          const ny = Math.max(0, Math.min(s.y + s.h - minSize, s.y + dy));
+          w = s.w + (s.x - nx);
+          h = s.h + (s.y - ny);
+          x = nx;
+          y = ny;
+        } else if (cropState.dragMode === 'ne') {
+          const ny = Math.max(0, Math.min(s.y + s.h - minSize, s.y + dy));
+          w = Math.max(minSize, Math.min(1 - s.x, s.w + dx));
+          h = s.h + (s.y - ny);
+          y = ny;
+        } else if (cropState.dragMode === 'sw') {
+          const nx = Math.max(0, Math.min(s.x + s.w - minSize, s.x + dx));
+          w = s.w + (s.x - nx);
+          h = Math.max(minSize, Math.min(1 - s.y, s.h + dy));
+          x = nx;
+        } else if (cropState.dragMode === 'se') {
+          w = Math.max(minSize, Math.min(1 - s.x, s.w + dx));
+          h = Math.max(minSize, Math.min(1 - s.y, s.h + dy));
+        }
+
+        cropState.rect = { x, y, w, h };
+        renderCropCanvas();
+      };
+
+      const onUp = () => { cropState.dragMode = null; };
+
+      canvas.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          onDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && cropState.dragMode) {
+          e.preventDefault();
+          onMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', onUp);
+    }
+
+    function extractCroppedDataUrl(applyBinarization = false) {
+      const src = getRotatedSourceCanvas();
+      const r = cropState.rect;
+      const sx = Math.round(r.x * src.width);
+      const sy = Math.round(r.y * src.height);
+      const sw = Math.max(40, Math.round(r.w * src.width));
+      const sh = Math.max(40, Math.round(r.h * src.height));
+
+      const scaleUp = sw < 900 ? 1.5 : 1;
+      const work = document.getElementById('workCanvas');
+      work.width = Math.round(sw * scaleUp);
+      work.height = Math.round(sh * scaleUp);
+
+      const ctx = work.getContext('2d');
+      ctx.drawImage(src, sx, sy, sw, sh, 0, 0, work.width, work.height);
+
+      if (applyBinarization) {
+        const imgData = ctx.getImageData(0, 0, work.width, work.height);
+        const data = imgData.data;
+        let sumLuma = 0;
+        const lumaArr = new Uint8Array(work.width * work.height);
+
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const luma = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+          lumaArr[p] = luma;
+          sumLuma += luma;
+        }
+
+        const meanLuma = sumLuma / lumaArr.length;
+        const threshold = Math.max(85, Math.min(185, meanLuma * 0.92));
+
+        for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+          const val = lumaArr[p] < threshold ? 0 : 255;
+          data[i] = val;
+          data[i + 1] = val;
+          data[i + 2] = val;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      return work.toDataURL('image/jpeg', 0.9);
+    }
+
+    async function runReadCroppedLabel() {
+      if (!cropState.img) return;
+      const progressBox = document.getElementById('ocrProgressBox');
+      const statusLabel = document.getElementById('ocrStatusLabel');
+      const percentLabel = document.getElementById('ocrPercentLabel');
+      const progressBar = document.getElementById('ocrProgressBar');
+
+      progressBox.classList.remove('hidden');
+      progressBar.style.width = '12%';
+      percentLabel.textContent = '12%';
+
+      const apiKey = (localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || '').trim();
+
+      if (apiKey && navigator.onLine) {
+        try {
+          statusLabel.textContent = 'Lendo etiqueta com IA Gemini...';
+          progressBar.style.width = '45%';
+          percentLabel.textContent = '45%';
+
+          const colorDataUrl = extractCroppedDataUrl(false);
+          const aiResult = await readLabelWithGemini(colorDataUrl, apiKey);
+
+          progressBar.style.width = '100%';
+          percentLabel.textContent = '100%';
+          setTimeout(() => progressBox.classList.add('hidden'), 350);
+
+          fillProductFormFromParsed(aiResult);
+          showToast(`Etiqueta lida via IA (${aiResult.modelUsed || 'Gemini'})!`, 'success');
+          return;
+        } catch (err) {
+          console.warn('Gemini indisponível, iniciando OCR offline:', err);
+          showToast(`IA indisponível (${err.message}). Usando OCR offline...`, 'warning');
+        }
+      }
+
+      try {
+        statusLabel.textContent = 'Lendo etiqueta 100% Offline...';
+        const bwDataUrl = extractCroppedDataUrl(true);
+
+        if (typeof Tesseract === 'undefined') {
+          throw new Error('Biblioteca OCR ainda carregando. Aguarde 2 segundos e tente de novo.');
+        }
+
+        const result = await Tesseract.recognize(bwDataUrl, 'por', {
+          logger: (m) => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.max(15, Math.round(m.progress * 100));
+              progressBar.style.width = pct + '%';
+              percentLabel.textContent = pct + '%';
+            }
+          }
+        });
+
+        progressBar.style.width = '100%';
+        percentLabel.textContent = '100%';
+        setTimeout(() => progressBox.classList.add('hidden'), 350);
+
+        const parsed = parseSupermarketLabelText(result.data.text || '');
+        fillProductFormFromParsed(parsed);
+        showToast('Leitura offline concluída! Confira os campos.', 'success');
+      } catch (err) {
+        progressBox.classList.add('hidden');
+        openManualProductForm();
+        showToast('Não foi possível ler automaticamente. Preencha manual.', 'warning');
+      }
+    }
+
+    const GEMINI_FALLBACK_MODELS = [
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash'
+    ];
+
+    function cleanGeminiJsonResponse(rawText) {
+      let cleaned = (rawText || '').trim();
+      cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+      }
+      return JSON.parse(cleaned);
+    }
+
+    async function fetchAvailableGeminiModels(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data.models || [])
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace(/^models\//, ''))
+          .filter(name => /gemini/i.test(name) && !/embedding|imagen|veo|tts|live|aqa/i.test(name));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function callGeminiWithFallbackQueue(apiKey, payload) {
+      let lastErrorMessage = 'Falha desconhecida na API Gemini';
+      const triedModels = new Set();
+
+      const tryModelList = async (modelsList) => {
+        for (const modelName of modelsList) {
+          if (triedModels.has(modelName)) continue;
+          triedModels.add(modelName);
+
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+          let response;
+          try {
+            response = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+          } catch (netErr) {
+            throw new Error('Sem conexão com a internet ou bloqueio de rede.');
+          }
+
+          const data = await response.json().catch(() => ({}));
+
+          if (response.ok) {
+            return { data, modelUsed: modelName };
+          }
+
+          const apiMsg = data?.error?.message || `Erro HTTP ${response.status}`;
+          lastErrorMessage = apiMsg;
+
+          if (response.status === 400 && /api[_ ]?key/i.test(apiMsg)) {
+            throw new Error('Chave API inválida. Verifique se copiou corretamente no Google AI Studio.');
+          }
+          if (response.status === 403) {
+            throw new Error(`Acesso negado pela chave API (${apiMsg}).`);
+          }
+
+          if (response.status === 404 || response.status === 429 || response.status >= 500) {
+            continue;
+          }
+
+          throw new Error(apiMsg);
+        }
+        return null;
+      };
+
+      const firstPass = await tryModelList(GEMINI_FALLBACK_MODELS);
+      if (firstPass) return firstPass;
+
+      const discoveredModels = await fetchAvailableGeminiModels(apiKey);
+      if (discoveredModels.length > 0) {
+        const secondPass = await tryModelList(discoveredModels);
+        if (secondPass) return secondPass;
+      }
+
+      throw new Error(lastErrorMessage);
+    }
+
+    async function readLabelWithGemini(dataUrl, apiKey) {
+      const base64 = dataUrl.split(',')[1];
+      const prompt = `Você é um leitor especialista em etiquetas de gôndola de supermercado brasileiro (etiquetas brancas padrão e etiquetas promocionais com 2 ou 3 preços).
+Analise a etiqueta e extraia:
+1. "name": Nome completo do produto em letras maiúsculas (ignore preços como R$, ATACADO, VAREJO, CLUBE, A PARTIR DE, UNID).
+2. "cod": Número após "COD:" ou "COD." (apenas dígitos, vazio se não houver).
+3. "pesagem": Número após "PESAGEM:" ou "BALANÇA:" (de 2 a 6 dígitos, vazio se não houver).
+4. "ean13": Código de barras de 13 dígitos (vazio se não houver ou se tiver "PESAGEM").
+5. "type": "pesado" se houver "PESAGEM" ou se o nome terminar com "KG"; caso contrário "unitario".
+
+Responda SOMENTE com JSON puro neste formato:
+{"name":"","cod":"","pesagem":"","ean13":"","type":"pesado"}`;
+
+      const payload = {
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+          ]
+        }],
+        generationConfig: {
+          responseMimeType: 'application/json'
+        }
+      };
+
+      const result = await callGeminiWithFallbackQueue(apiKey, payload);
+      const rawText = result.data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      const parsed = cleanGeminiJsonResponse(rawText);
+
+      return {
+        type: parsed.type === 'pesado' ? 'pesado' : 'unitario',
+        name: (parsed.name || '').toUpperCase().trim(),
+        cod: (parsed.cod || '').replace(/\D/g, ''),
+        pesagem: (parsed.pesagem || '').replace(/\D/g, ''),
+        ean13: (parsed.ean13 || '').replace(/\D/g, ''),
+        modelUsed: result.modelUsed
+      };
+    }
+
+    function parseSupermarketLabelText(rawText) {
+      const clean = (rawText || '').replace(/\r/g, '\n');
+      const lines = clean.split('\n').map(l => l.trim()).filter(Boolean);
+
+      let cod = '';
+      let pesagem = '';
+      let ean13 = '';
+
+      const codMatch = clean.match(/C[O0]D\s*[:.\-]?\s*(\d{3,7})/i);
+      if (codMatch) cod = codMatch[1];
+
+      const pesagemMatch = clean.match(/PESAGEM\s*[:.\-]?\s*(\d{2,6})/i);
+      if (pesagemMatch) pesagem = pesagemMatch[1];
+
+      const eanMatches = clean.match(/\b\d{13}\b/g);
+      if (eanMatches && eanMatches.length > 0) {
+        ean13 = eanMatches[0];
+      }
+
+      const ignoreLineRegex = /(R\$|ATACADO|VAREJO|CLUBE|PARTIR\s+DE|UNID|ECONOMIZE|OFERTA|VALIDADE|PRE[CÇ]O|KG\s*R\$|^\d+[.,]\d{2}$|^\d{8,14}$)/i;
+      const candidateLines = [];
+
+      for (let line of lines) {
+        let stripped = line
+          .replace(/C[O0]D\s*[:.\-]?\s*\d+/gi, '')
+          .replace(/PESAGEM\s*[:.\-]?\s*\d+/gi, '')
+          .replace(/\b\d{12,14}\b/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (stripped.length < 4) continue;
+        if (ignoreLineRegex.test(stripped)) continue;
+        const lettersCount = (stripped.match(/[A-ZÀ-Úa-zà-ú]/g) || []).length;
+        if (lettersCount < 3) continue;
+
+        candidateLines.push(stripped.toUpperCase());
+      }
+
+      let name = candidateLines.slice(0, 2).join(' ').replace(/\s+/g, ' ').trim();
+      const isPesado = Boolean(pesagem) || /\bKG\b/i.test(name);
+
+      return {
+        type: isPesado ? 'pesado' : 'unitario',
+        name,
+        cod,
+        pesagem: isPesado ? pesagem : '',
+        ean13: !isPesado ? ean13 : ''
+      };
+    }
+
+    /* ==========================================================================
+       6. FORMULÁRIO DE PRODUTO E CATÁLOGO DO BANCO
+       ========================================================================== */
+    function setFormProductType(type) {
+      currentFormType = type;
+      const btnP = document.getElementById('btnTypePesado');
+      const btnU = document.getElementById('btnTypeUnitario');
+      const wrapP = document.getElementById('fieldPesagemWrap');
+      const wrapE = document.getElementById('fieldEanWrap');
+
+      if (type === 'pesado') {
+        btnP.className = 'type-btn active-kg';
+        btnU.className = 'type-btn';
+        wrapP.classList.remove('hidden');
+        wrapE.classList.add('hidden');
+      } else {
+        btnU.className = 'type-btn active-un';
+        btnP.className = 'type-btn';
+        wrapE.classList.remove('hidden');
+        wrapP.classList.add('hidden');
+      }
+    }
+
+    function openManualProductForm() {
+      document.getElementById('cropperPanel').classList.add('hidden');
+      document.getElementById('formTitle').textContent = 'Novo Produto Manual';
+      document.getElementById('prodId').value = '';
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodCod').value = '';
+      document.getElementById('prodPesagem').value = '';
+      document.getElementById('prodEan').value = '';
+      setFormProductType('pesado');
+      document.getElementById('productForm').classList.remove('hidden');
+    }
+
+    function fillProductFormFromParsed(data) {
+      document.getElementById('formTitle').textContent = 'Conferir Etiqueta Lida';
+      document.getElementById('prodId').value = '';
+      document.getElementById('prodName').value = data.name || '';
+      document.getElementById('prodCod').value = data.cod || '';
+      document.getElementById('prodPesagem').value = data.pesagem || '';
+      document.getElementById('prodEan').value = data.ean13 || '';
+      setFormProductType(data.type || 'pesado');
+      document.getElementById('productForm').classList.remove('hidden');
+    }
+
+    function closeCropperAndForm() {
+      document.getElementById('cropperPanel').classList.add('hidden');
+      document.getElementById('productForm').classList.add('hidden');
+      document.getElementById('ocrProgressBox').classList.add('hidden');
+    }
+
+    function findDuplicateProduct(candidate, ignoreId = '') {
+      const normCandName = normalizeForSearch(candidate.name);
+
+      for (const existing of productsDB) {
+        if (ignoreId && existing.id === ignoreId) continue;
+
+        if (candidate.type === 'pesado' && existing.type === 'pesado' && candidate.pesagem && existing.pesagem === candidate.pesagem) {
+          return { existing, reason: `Já existe um produto cadastrado com o mesmo Código de Pesagem (${candidate.pesagem}).` };
+        }
+        if (candidate.type === 'unitario' && existing.type === 'unitario' && candidate.ean13 && existing.ean13 === candidate.ean13) {
+          return { existing, reason: `Já existe um produto cadastrado com o mesmo código de barras EAN-13 (${candidate.ean13}).` };
+        }
+        if (candidate.cod && existing.cod && existing.cod === candidate.cod) {
+          return { existing, reason: `Já existe um produto cadastrado com o mesmo COD Interno (${candidate.cod}).` };
+        }
+        if (normCandName && normalizeForSearch(existing.name) === normCandName) {
+          return { existing, reason: `Já existe um produto cadastrado com exatamente este nome.` };
+        }
+      }
+      return null;
+    }
+
+    function openDuplicateModal(existing, candidate, reason) {
+      pendingDuplicateState = { existing, candidate };
+
+      document.getElementById('dupReasonText').textContent = reason;
+      document.getElementById('dupExistingName').textContent = existing.name;
+      document.getElementById('dupExistingMeta').textContent = existing.type === 'pesado'
+        ? `⚖️ Balança: ${existing.pesagem}${existing.cod ? ' • COD: ' + existing.cod : ''}`
+        : `📦 EAN: ${existing.ean13}${existing.cod ? ' • COD: ' + existing.cod : ''}`;
+
+      document.getElementById('dupNewName').textContent = candidate.name;
+      document.getElementById('dupNewMeta').textContent = candidate.type === 'pesado'
+        ? `⚖️ Balança: ${candidate.pesagem}${candidate.cod ? ' • COD: ' + candidate.cod : ''}`
+        : `📦 EAN: ${candidate.ean13}${candidate.cod ? ' • COD: ' + candidate.cod : ''}`;
+
+      document.getElementById('duplicateProductModal').classList.remove('hidden');
+    }
+
+    function closeDuplicateModal() {
+      pendingDuplicateState = null;
+      document.getElementById('duplicateProductModal').classList.add('hidden');
+    }
+
+    function commitProductRecord(record, targetExistingId = '') {
+      if (targetExistingId) {
+        const idx = productsDB.findIndex(p => p.id === targetExistingId);
+        if (idx !== -1) {
+          productsDB[idx] = { ...productsDB[idx], ...record, id: targetExistingId };
+          showToast('Cadastro existente atualizado com sucesso!', 'success');
+        }
+      } else {
+        productsDB.unshift({
+          id: 'prod_' + Date.now(),
+          ...record,
+          createdAt: Date.now()
+        });
+        showToast('Produto salvo no banco de dados!', 'success');
+      }
+
+      persistProducts();
+      closeCropperAndForm();
+      renderDatabaseList();
+      renderRepList();
+    }
+
+    function confirmDuplicateOverwrite() {
+      if (!pendingDuplicateState) return;
+      const { existing, candidate } = pendingDuplicateState;
+      closeDuplicateModal();
+      commitProductRecord(candidate, existing.id);
+    }
+
+    function confirmDuplicateAddAnyway() {
+      if (!pendingDuplicateState) return;
+      const { candidate } = pendingDuplicateState;
+      closeDuplicateModal();
+      commitProductRecord(candidate, '');
+    }
+
+    function saveProductForm(event) {
+      event.preventDefault();
+      const id = document.getElementById('prodId').value.trim();
+      const name = document.getElementById('prodName').value.trim().toUpperCase();
+      const cod = document.getElementById('prodCod').value.replace(/\D/g, '').trim();
+      const pesagem = document.getElementById('prodPesagem').value.replace(/\D/g, '').trim();
+      const ean13 = document.getElementById('prodEan').value.replace(/\D/g, '').trim();
+
+      if (!name) {
+        showToast('Informe o nome do produto.', 'error');
+        return;
+      }
+
+      if (currentFormType === 'pesado' && (pesagem.length < 2 || pesagem.length > 6)) {
+        showToast('Para produto PESADO, informe o Código de Pesagem (2 a 6 dígitos).', 'error');
+        document.getElementById('prodPesagem').focus();
+        return;
+      }
+
+      if (currentFormType === 'unitario' && ean13.length !== 13) {
+        showToast('Para produto UNITÁRIO, informe o EAN-13 com 13 dígitos.', 'error');
+        document.getElementById('prodEan').focus();
+        return;
+      }
+
+      const record = {
+        type: currentFormType,
+        name,
+        cod,
+        pesagem: currentFormType === 'pesado' ? pesagem : '',
+        ean13: currentFormType === 'unitario' ? ean13 : ''
+      };
+
+      const duplicateHit = findDuplicateProduct(record, id);
+      if (duplicateHit) {
+        openDuplicateModal(duplicateHit.existing, record, duplicateHit.reason);
+        return;
+      }
+
+      commitProductRecord(record, id);
+    }
+
+    function setDbFilter(filter) {
+      currentDbFilter = filter;
+      document.getElementById('tabFilterAll').classList.toggle('active', filter === 'all');
+      document.getElementById('tabFilterPesado').classList.toggle('active', filter === 'pesado');
+      document.getElementById('tabFilterUnitario').classList.toggle('active', filter === 'unitario');
+      renderDatabaseList();
+    }
+
+    function renderDatabaseList() {
+      const container = document.getElementById('dbListContainer');
+      const query = normalizeForSearch(document.getElementById('dbSearchInput').value);
+
+      document.getElementById('countAll').textContent = productsDB.length;
+      document.getElementById('countPesado').textContent = productsDB.filter(p => p.type === 'pesado').length;
+      document.getElementById('countUnitario').textContent = productsDB.filter(p => p.type === 'unitario').length;
+
+      const filtered = productsDB.filter(prod => {
+        if (currentDbFilter !== 'all' && prod.type !== currentDbFilter) return false;
+        if (!query) return true;
+        const searchable = normalizeForSearch(`${prod.name} ${prod.cod} ${prod.pesagem} ${prod.ean13}`);
+        return searchable.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-box">
+            <p style="font-size: 14px; font-weight: 800; color: #e2e8f0;">Nenhum produto encontrado</p>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+              Tire foto de uma etiqueta ou clique em "Manual" acima.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(prod => {
+        const isPesado = prod.type === 'pesado';
+        const mainCodeBadge = isPesado
+          ? `<span class="badge-pill badge-amber" style="font-family: var(--font-mono); font-size: 11px;">⚖️ PESAGEM: ${escapeHtml(prod.pesagem)}</span>`
+          : `<span class="badge-pill badge-sky" style="font-family: var(--font-mono); font-size: 11px;">📦 EAN: ${escapeHtml(prod.ean13)}</span>`;
+
+        const codBadge = prod.cod
+          ? `<span class="code-chip">COD: ${escapeHtml(prod.cod)}</span>`
+          : '';
+
+        return `
+          <div class="db-card" onclick="openProductDetailModal('${prod.id}')">
+            <div style="min-width: 0; flex: 1;">
+              <div style="font-size: 14px; font-weight: 800; color: #fff; line-height: 1.25;">${escapeHtml(prod.name)}</div>
+              <div class="meta-tags">${mainCodeBadge}${codBadge}</div>
+            </div>
+            <svg width="20" height="20" fill="none" stroke="#64748b" stroke-width="2.2" viewBox="0 0 24 24" style="flex-shrink: 0;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProductDetailModal(id) {
+      const prod = productsDB.find(p => p.id === id);
+      if (!prod) return;
+
+      const isPesado = prod.type === 'pesado';
+      const badge = document.getElementById('modalProdBadge');
+      badge.textContent = isPesado ? 'Produto Pesado (KG)' : 'Produto Unitário (UN)';
+      badge.className = isPesado ? 'badge-pill badge-amber' : 'badge-pill badge-sky';
+
+      document.getElementById('modalProdName').textContent = prod.name;
+      document.getElementById('modalProdCod').textContent = prod.cod || 'Não informado';
+
+      const box = document.getElementById('modalHighlightBox');
+      if (isPesado) {
+        box.setAttribute('style', 'border-radius: 18px; padding: 18px; text-align: center; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);');
+        box.innerHTML = `
+          <div style="font-size: 11px; font-weight: 900; color: #fbbf24; text-transform: uppercase;">Código de Pesagem (Balança)</div>
+          <div style="font-family: var(--font-mono); font-size: 40px; font-weight: 900; color: #fcd34d; margin-top: 4px; letter-spacing: 0.08em;">${escapeHtml(prod.pesagem)}</div>
+        `;
+      } else {
+        box.setAttribute('style', 'border-radius: 18px; padding: 18px; text-align: center; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);');
+        box.innerHTML = `
+          <div style="font-size: 11px; font-weight: 900; color: #7dd3fc; text-transform: uppercase;">Código de Barras (EAN-13)</div>
+          <div style="font-family: var(--font-mono); font-size: 26px; font-weight: 900; color: #bae6fd; margin-top: 4px; letter-spacing: 0.05em;">${escapeHtml(prod.ean13)}</div>
+        `;
+      }
+
+      document.getElementById('modalBtnAddRep').onclick = () => {
+        addRepItemDirect(prod, 1, defaultRepUnit);
+        closeDetailModal();
+        switchMode('reposicao');
+      };
+
+      document.getElementById('modalBtnEdit').onclick = () => {
+        closeDetailModal();
+        document.getElementById('cropperPanel').classList.add('hidden');
+        document.getElementById('formTitle').textContent = 'Editar Produto';
+        document.getElementById('prodId').value = prod.id;
+        document.getElementById('prodName').value = prod.name;
+        document.getElementById('prodCod').value = prod.cod || '';
+        document.getElementById('prodPesagem').value = prod.pesagem || '';
+        document.getElementById('prodEan').value = prod.ean13 || '';
+        setFormProductType(prod.type);
+        document.getElementById('productForm').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      document.getElementById('modalBtnDelete').onclick = () => {
+        productsDB = productsDB.filter(p => p.id !== prod.id);
+        persistProducts();
+        closeDetailModal();
+        renderDatabaseList();
+        showToast('Produto excluído do banco.', 'info');
+      };
+
+      document.getElementById('productDetailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('productDetailModal').classList.add('hidden');
+    }
+
+    /* ==========================================================================
+       7. CONFIGURAÇÕES, TESTE DE CONEXÃO IA E BACKUP
+       ========================================================================== */
+    function openSettingsModal() {
+      const statusBox = document.getElementById('geminiTestStatus');
+      if (statusBox) {
+        statusBox.classList.add('hidden');
+        statusBox.textContent = '';
+      }
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveGeminiApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      await savePersistentSetting(STORAGE_KEYS.GEMINI_KEY, val);
+      geminiAutoConnected = Boolean(val);
+      updateOcrModeBadge();
+      showToast(val ? 'Chave API Gemini salva!' : 'Chave removida (Modo 100% Offline).', 'success');
+    }
+
+    async function testGeminiConnection() {
+      const inputVal = document.getElementById('geminiApiKeyInput').value.trim();
+      const statusBox = document.getElementById('geminiTestStatus');
+      const btn = document.getElementById('btnTestGemini');
+
+      if (!inputVal) {
+        statusBox.classList.remove('hidden');
+        statusBox.setAttribute('style', 'font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 10px; line-height: 1.4; background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.4); color: #fecaca;');
+        statusBox.textContent = 'Cole a sua Chave API Gemini no campo acima antes de testar.';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        statusBox.classList.remove('hidden');
+        statusBox.setAttribute('style', 'font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 10px; line-height: 1.4; background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.4); color: #fde68a;');
+        statusBox.textContent = 'Sem internet no momento. Conecte-se ao Wi-Fi ou 4G para testar a IA.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Testando...';
+      statusBox.classList.remove('hidden');
+      statusBox.setAttribute('style', 'font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 10px; line-height: 1.4; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.4); color: #bae6fd;');
+      statusBox.textContent = 'Conectando aos servidores Gemini...';
+
+      try {
+        const res = await callGeminiWithFallbackQueue(inputVal, {
+          contents: [{ parts: [{ text: 'Responda apenas com a palavra: OK' }] }]
+        });
+
+        await savePersistentSetting(STORAGE_KEYS.GEMINI_KEY, inputVal);
+        geminiAutoConnected = true;
+        updateOcrModeBadge();
+
+        statusBox.setAttribute('style', 'font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 10px; line-height: 1.4; background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.45); color: #a7f3d0;');
+        statusBox.textContent = `Conexão aprovada! Modelo ativo: ${res.modelUsed}. A leitura de etiquetas e voz por IA já está funcionando.`;
+        showToast('Chave Gemini testada e salva!', 'success');
+      } catch (err) {
+        statusBox.setAttribute('style', 'font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 10px; line-height: 1.4; background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #fecaca;');
+        statusBox.textContent = `Erro na conexão: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Testar Conexão';
+      }
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        app: 'RepositorPro',
+        exportedAt: new Date().toISOString(),
+        products: productsDB
+      };
+      triggerFileDownload(
+        new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+        `repositor-pro-backup-${new Date().toISOString().slice(0, 10)}.json`
+      );
+      showToast('Backup JSON baixado!', 'success');
+    }
+
+    function exportBackupCSV() {
+      const header = ['TIPO', 'NOME', 'COD_INTERNO', 'COD_PESAGEM', 'EAN_13'];
+      const rows = productsDB.map(p => [
+        p.type.toUpperCase(),
+        `"${(p.name || '').replace(/"/g, '""')}"`,
+        p.cod || '',
+        p.pesagem || '',
+        p.ean13 || ''
+      ].join(';'));
+
+      const csvContent = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      triggerFileDownload(
+        new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }),
+        `repositor-pro-produtos-${new Date().toISOString().slice(0, 10)}.csv`
+      );
+      showToast('Planilha CSV exportada!', 'success');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const list = Array.isArray(parsed) ? parsed : parsed.products;
+          if (!Array.isArray(list)) throw new Error('Formato inválido');
+
+          let added = 0;
+          list.forEach(item => {
+            if (!item.name) return;
+            const exists = productsDB.some(p =>
+              p.name === item.name &&
+              p.pesagem === (item.pesagem || '') &&
+              p.ean13 === (item.ean13 || '')
+            );
+            if (!exists) {
+              productsDB.push({
+                id: 'prod_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: item.type === 'unitario' ? 'unitario' : 'pesado',
+                name: item.name.toUpperCase(),
+                cod: (item.cod || '').replace(/\D/g, ''),
+                pesagem: (item.pesagem || '').replace(/\D/g, ''),
+                ean13: (item.ean13 || '').replace(/\D/g, ''),
+                createdAt: Date.now()
+              });
+              added++;
+            }
+          });
+
+          persistProducts();
+          renderDatabaseList();
+          closeSettingsModal();
+          showToast(`${added} produtos importados com sucesso!`, 'success');
+        } catch (err) {
+          showToast('Arquivo JSON inválido.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  </script>
+</body>
+</html>
