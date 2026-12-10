@@ -1301,7 +1301,7 @@
     </div>
 
     <div style="text-align: center; display: flex; flex-direction: column; gap: 16px; margin-top: auto; margin-bottom: auto;">
-      <div id="coldOrb" class="cold-orb" onclick="forceColdListenNow()" style="cursor: pointer;" title="Toque se o microfone pausar">
+      <div id="coldOrb" class="cold-orb" onclick="forceColdListenNow()" style="cursor: pointer;" title="Toque para cortar a fala ou reativar">
         <svg width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
         </svg>
@@ -1312,7 +1312,7 @@
           Escuta Livre Ativa • Pode falar...
         </div>
         <p id="coldMicStateSub" style="font-size: 12px; color: #64748b; margin-top: 4px;">
-          Fale direto sua pergunta ou dê baixa no item (sem palavra-chave)
+          Pode cortar a fala a qualquer momento pedindo outro item
         </p>
       </div>
 
@@ -1328,10 +1328,10 @@
       </div>
 
       <div style="background: rgba(15, 23, 42, 0.7); border-radius: 14px; padding: 12px; text-align: left; font-size: 12px; color: #94a3b8; line-height: 1.55;">
-        <strong style="color: #f8fafc;">Exemplos de comando direto (sem palavra-chave):</strong><br>
-        • <em>"Coxa"</em> ou <em>"Quantas coxas faltam?"</em><br>
+        <strong style="color: #f8fafc;">Corte a fala a qualquer momento:</strong><br>
+        • Enquanto ele lê a lista, fale direto: <em>"Pernil"</em> ou <em>"Coxa"</em><br>
         • <em>"O que falta repor?"</em> ou <em>"Qual o código da galinha?"</em><br>
-        • <em>"Galinha congelada abastecida"</em> (ou <em>"feito"</em>)
+        • <em>"Galinha congelada abastecida"</em> (ou <em>"para"</em> para silenciar)
       </div>
     </div>
 
@@ -2595,15 +2595,55 @@ Responda APENAS JSON válido no formato:
     }
 
     /* ==========================================================================
-       4B. MODO CÂMARA FRIA (MÃOS-LIVRES BLUETOOTH COM ESCUTA LIVRE)
+       4B. MODO CÂMARA FRIA (MÃOS-LIVRES COM INTERRUPÇÃO POR VOZ / BARGE-IN)
        ========================================================================== */
     let coldRoomActive = false;
     let coldRecognition = null;
+    let coldRecognitionRunning = false;
     let coldIsSpeaking = false;
+    let coldCurrentSpokenText = '';
+    let coldSpeakStartedAt = 0;
     let coldWakeLock = null;
     let coldSilenceTimer = null;
     let coldSpeakSafetyTimer = null;
+    let coldRestartTimer = null;
     let coldPendingPhrase = '';
+    let coldFirstOpenBeepPlayed = false;
+
+    function playColdReadyBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.17);
+        setTimeout(() => ctx.close().catch(() => {}), 250);
+      } catch (e) {}
+    }
+
+    async function unlockColdMicrophoneHardware() {
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+          stream.getTracks().forEach(track => track.stop());
+        }
+      } catch (e) {}
+    }
 
     async function requestColdWakeLock() {
       try {
@@ -2636,16 +2676,42 @@ Responda APENAS JSON válido no formato:
       }
     }
 
-    function forceColdListenNow() {
-      if (!coldRoomActive) return;
+    function isSelfEcho(heard, spoken) {
+      if (!spoken || !heard) return false;
+      const hNorm = normalizeForSearch(heard);
+      if (!hNorm) return true;
+      if (spoken.includes(hNorm)) return true;
+
+      const hTokens = hNorm.split(' ').filter(t => t.length >= 2);
+      const sTokens = new Set(spoken.split(' ').filter(t => t.length >= 2));
+      if (hTokens.length === 0) return true;
+
+      let matches = 0;
+      for (const t of hTokens) {
+        if (sTokens.has(t)) matches++;
+      }
+      return (matches / hTokens.length) >= 0.65;
+    }
+
+    function interruptColdSpeech() {
       if (coldSpeakSafetyTimer) clearTimeout(coldSpeakSafetyTimer);
+      if (coldRestartTimer) clearTimeout(coldRestartTimer);
       try { window.speechSynthesis.cancel(); } catch (e) {}
       coldIsSpeaking = false;
-      coldPendingPhrase = '';
+      coldCurrentSpokenText = '';
       document.getElementById('coldOrb').classList.remove('speaking');
-      document.getElementById('coldStatusTitle').textContent = 'Escuta Livre Ativa • Pode falar...';
-      document.getElementById('coldStatusTitle').style.color = '#7dd3fc';
-      startColdRecognitionLoop();
+      document.getElementById('coldStatusTitle').textContent = '⚡ Interrompido • Ouvindo você...';
+      document.getElementById('coldStatusTitle').style.color = '#fbbf24';
+      updateColdMicSub('Fala cortada! Continue seu pedido...', '#fbbf24');
+    }
+
+    function forceColdListenNow() {
+      if (!coldRoomActive) return;
+      interruptColdSpeech();
+      coldPendingPhrase = '';
+      if (!coldRecognitionRunning) {
+        startColdRecognitionLoop();
+      }
     }
 
     function startColdRoomHandsFree() {
@@ -2665,28 +2731,39 @@ Responda APENAS JSON válido no formato:
 
       coldRoomActive = true;
       coldIsSpeaking = false;
+      coldCurrentSpokenText = '';
       coldPendingPhrase = '';
+      coldFirstOpenBeepPlayed = false;
+
       document.getElementById('coldRoomOverlay').classList.remove('hidden');
+      document.getElementById('coldOrb').classList.remove('speaking');
+      document.getElementById('coldStatusTitle').textContent = 'Conectando microfone...';
+      document.getElementById('coldStatusTitle').style.color = '#38bdf8';
       document.getElementById('coldHeardText').textContent = 'Aguardando você falar...';
-      document.getElementById('coldReplyText').textContent = 'Canal contínuo ativado no fone.';
+      document.getElementById('coldReplyText').textContent = 'Pronto para ouvir seu comando.';
+      updateColdMicSub('Abrindo canal de áudio do microfone...', '#38bdf8');
       updateColdPendingBadge();
       requestColdWakeLock();
 
-      speakColdReply('Modo câmara fria ativado. Pode falar direto.');
+      unlockColdMicrophoneHardware();
+      startColdRecognitionLoop();
     }
 
     function stopColdRoomHandsFree() {
       coldRoomActive = false;
       coldIsSpeaking = false;
+      coldCurrentSpokenText = '';
       coldPendingPhrase = '';
+      coldRecognitionRunning = false;
       if (coldSilenceTimer) clearTimeout(coldSilenceTimer);
       if (coldSpeakSafetyTimer) clearTimeout(coldSpeakSafetyTimer);
+      if (coldRestartTimer) clearTimeout(coldRestartTimer);
       if (coldRecognition) {
         try { coldRecognition.abort(); } catch (e) {}
         coldRecognition = null;
       }
       if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+        try { window.speechSynthesis.cancel(); } catch (e) {}
       }
       releaseColdWakeLock();
       document.getElementById('coldRoomOverlay').classList.add('hidden');
@@ -2700,64 +2777,86 @@ Responda APENAS JSON válido no formato:
       replyEl.textContent = text;
 
       if (!('speechSynthesis' in window)) {
-        if (coldRoomActive) startColdRecognitionLoop();
+        if (coldRoomActive && !coldRecognitionRunning) startColdRecognitionLoop();
         return;
       }
 
       if (coldSpeakSafetyTimer) clearTimeout(coldSpeakSafetyTimer);
-      coldIsSpeaking = true;
-      orbEl.classList.add('speaking');
-      statusEl.textContent = 'Respondendo no fone...';
-      statusEl.style.color = '#34d399';
-      updateColdMicSub('Falando no headset / alto-falante...', '#34d399');
+      if (coldRestartTimer) clearTimeout(coldRestartTimer);
 
-      if (coldRecognition) {
-        try { coldRecognition.abort(); } catch (e) {}
-        coldRecognition = null;
+      coldIsSpeaking = true;
+      coldCurrentSpokenText = normalizeForSearch(text);
+      coldSpeakStartedAt = Date.now();
+
+      orbEl.classList.add('speaking');
+      statusEl.textContent = 'Respondendo • Pode cortar falando...';
+      statusEl.style.color = '#34d399';
+      updateColdMicSub('Microfone ABERTO • Fale outro produto para cortar a fala', '#34d399');
+
+      // Mantém o microfone aberto durante a resposta para permitir interrupção imediata
+      if (coldRoomActive && !coldRecognitionRunning) {
+        startColdRecognitionLoop();
       }
 
-      try {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-      } catch (e) {}
-
-      const finishSpeakingAndListen = () => {
+      const finishSpeakingNaturally = () => {
         if (coldSpeakSafetyTimer) clearTimeout(coldSpeakSafetyTimer);
-        if (!coldIsSpeaking && !coldRoomActive) return;
+        if (!coldIsSpeaking) return;
         coldIsSpeaking = false;
+        coldCurrentSpokenText = '';
         orbEl.classList.remove('speaking');
-        statusEl.textContent = 'Escuta Livre Ativa • Pode falar...';
-        statusEl.style.color = '#7dd3fc';
         if (coldRoomActive) {
-          setTimeout(() => {
-            if (coldRoomActive && !coldIsSpeaking) {
-              startColdRecognitionLoop();
-            }
-          }, 650);
+          statusEl.textContent = '🎙️ Ouvindo agora • Pode falar...';
+          statusEl.style.color = '#38bdf8';
+          updateColdMicSub('Microfone ABERTO • Fale direto (ex: "pernil" ou "coxa")', '#38bdf8');
+          if (!coldRecognitionRunning) {
+            coldRestartTimer = setTimeout(() => {
+              if (coldRoomActive && !coldRecognitionRunning) {
+                startColdRecognitionLoop();
+              }
+            }, 220);
+          }
         }
       };
 
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'pt-BR';
-      utter.rate = 1.04;
-      utter.pitch = 1.0;
+      const startUtterance = () => {
+        if (!coldRoomActive) return;
+        try { window.speechSynthesis.resume(); } catch (e) {}
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'pt-BR';
+        utter.rate = 1.05;
+        utter.pitch = 1.0;
 
-      const voices = window.speechSynthesis.getVoices();
-      const ptVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
-                      voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
-      if (ptVoice) utter.voice = ptVoice;
+        const voices = window.speechSynthesis.getVoices();
+        const ptVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('pt-br')) ||
+                        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+        if (ptVoice) utter.voice = ptVoice;
 
-      utter.onend = finishSpeakingAndListen;
-      utter.onerror = finishSpeakingAndListen;
+        utter.onend = finishSpeakingNaturally;
+        utter.onerror = finishSpeakingNaturally;
 
-      const estimatedMs = Math.min(12000, Math.max(2500, text.length * 85));
-      coldSpeakSafetyTimer = setTimeout(finishSpeakingAndListen, estimatedMs);
+        const estimatedMs = Math.min(16000, Math.max(2400, text.length * 85));
+        coldSpeakSafetyTimer = setTimeout(finishSpeakingNaturally, estimatedMs);
 
-      window.speechSynthesis.speak(utter);
+        window.speechSynthesis.speak(utter);
+
+        // Garante que o reconhecimento continue rodando caso o Android tenha pausado ao iniciar áudio
+        setTimeout(() => {
+          if (coldRoomActive && !coldRecognitionRunning) {
+            startColdRecognitionLoop();
+          }
+        }, 300);
+      };
+
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        setTimeout(startUtterance, 80);
+      } else {
+        startUtterance();
+      }
     }
 
     function startColdRecognitionLoop() {
-      if (!coldRoomActive || coldIsSpeaking) return;
+      if (!coldRoomActive) return;
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return;
 
@@ -2769,15 +2868,27 @@ Responda APENAS JSON válido no formato:
       let sessionFinals = '';
       let sessionInterim = '';
       let commandDispatched = false;
+      const isAndroid = /Android/i.test(navigator.userAgent);
 
       coldRecognition = new SpeechRec();
       coldRecognition.lang = 'pt-BR';
-      coldRecognition.continuous = true;
+      coldRecognition.continuous = !isAndroid;
       coldRecognition.interimResults = true;
       coldRecognition.maxAlternatives = 1;
 
       coldRecognition.onstart = () => {
-        updateColdMicSub('Microfone Ativo • Escutando tudo (sem palavra-chave)', '#38bdf8');
+        coldRecognitionRunning = true;
+        if (!coldRoomActive) return;
+        if (!coldIsSpeaking) {
+          const statusEl = document.getElementById('coldStatusTitle');
+          statusEl.textContent = '🎙️ Ouvindo agora • Pode falar...';
+          statusEl.style.color = '#38bdf8';
+          updateColdMicSub('Microfone ABERTO • Fale direto (ex: "pernil" ou "o que falta")', '#38bdf8');
+        }
+        if (!coldFirstOpenBeepPlayed) {
+          coldFirstOpenBeepPlayed = true;
+          playColdReadyBeep();
+        }
       };
 
       const dispatchColdBuffer = () => {
@@ -2791,13 +2902,14 @@ Responda APENAS JSON válido no formato:
         if (!fullPhrase) return;
 
         commandDispatched = true;
+        coldRecognitionRunning = false;
         if (coldSilenceTimer) clearTimeout(coldSilenceTimer);
         try { coldRecognition.abort(); } catch (e) {}
         handleColdRoomTranscript(fullPhrase);
       };
 
       coldRecognition.onresult = (event) => {
-        if (coldIsSpeaking || !coldRoomActive || commandDispatched) return;
+        if (!coldRoomActive || commandDispatched) return;
 
         let finals = '';
         let interims = '';
@@ -2809,6 +2921,27 @@ Responda APENAS JSON válido no formato:
             interims += (interims ? ' ' : '') + piece;
           }
         }
+
+        const candidateText = `${coldPendingPhrase} ${finals} ${interims}`
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (!candidateText) return;
+
+        // Se o app estiver falando, verifica se é voz do usuário (barge-in) ou eco do próprio alto-falante
+        if (coldIsSpeaking) {
+          if (Date.now() - coldSpeakStartedAt < 400) return;
+          if (isSelfEcho(candidateText, coldCurrentSpokenText)) {
+            return;
+          }
+          // Voz real do usuário detectada durante a fala! Corta imediatamente:
+          interruptColdSpeech();
+        } else {
+          const statusEl = document.getElementById('coldStatusTitle');
+          statusEl.textContent = '🗣️ Captando sua voz...';
+          statusEl.style.color = '#34d399';
+        }
+
         if (finals) sessionFinals = finals;
         sessionInterim = interims;
 
@@ -2823,44 +2956,49 @@ Responda APENAS JSON válido no formato:
         if (coldSilenceTimer) clearTimeout(coldSilenceTimer);
 
         if (sessionFinals && !sessionInterim) {
-          coldSilenceTimer = setTimeout(dispatchColdBuffer, 1200);
+          coldSilenceTimer = setTimeout(dispatchColdBuffer, 950);
         } else {
-          coldSilenceTimer = setTimeout(dispatchColdBuffer, 2100);
+          coldSilenceTimer = setTimeout(dispatchColdBuffer, 1750);
         }
       };
 
       coldRecognition.onerror = (e) => {
-        if (e.error === 'not-allowed') {
-          showToast('Permissão de microfone negada.', 'error');
+        coldRecognitionRunning = false;
+        if (e.error === 'aborted' || e.error === 'no-speech') return;
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          showToast('Permissão de microfone negada pelo navegador.', 'error');
           stopColdRoomHandsFree();
           return;
         }
-        if (e.error === 'audio-capture') {
-          updateColdMicSub('Headset ocupado — toque no círculo azul', '#f87171');
+        if (e.error === 'audio-capture' && !coldIsSpeaking) {
+          updateColdMicSub('Microfone ocupado por outro app — toque no círculo azul', '#f87171');
+        } else if (e.error === 'network' && !coldIsSpeaking) {
+          updateColdMicSub('Reconectando reconhecimento de voz...', '#fbbf24');
         }
       };
 
       coldRecognition.onend = () => {
-        if (sessionFinals) {
+        coldRecognitionRunning = false;
+        if (sessionFinals && !coldIsSpeaking) {
           coldPendingPhrase = `${coldPendingPhrase} ${sessionFinals}`.replace(/\s+/g, ' ').trim();
           sessionFinals = '';
         }
-        if (coldRoomActive && !coldIsSpeaking && !commandDispatched) {
-          setTimeout(() => {
-            if (coldRoomActive && !coldIsSpeaking && !commandDispatched) {
+        if (coldRoomActive && !commandDispatched) {
+          coldRestartTimer = setTimeout(() => {
+            if (coldRoomActive && !commandDispatched && !coldRecognitionRunning) {
               startColdRecognitionLoop();
             }
-          }, 160);
+          }, 180);
         }
       };
 
       try {
         coldRecognition.start();
       } catch (e) {
-        updateColdMicSub('Aguardando headset... toque no círculo azul', '#fbbf24');
-        setTimeout(() => {
-          if (coldRoomActive && !coldIsSpeaking) startColdRecognitionLoop();
-        }, 700);
+        coldRecognitionRunning = false;
+        coldRestartTimer = setTimeout(() => {
+          if (coldRoomActive && !coldRecognitionRunning) startColdRecognitionLoop();
+        }, 550);
       }
     }
 
@@ -2876,13 +3014,23 @@ Responda APENAS JSON válido no formato:
       const commandBody = extractColdDirectCommand(rawTranscript);
 
       if (!commandBody) {
-        if (coldRoomActive && !coldIsSpeaking) {
+        if (coldRoomActive && !coldRecognitionRunning) {
           startColdRecognitionLoop();
         }
         return;
       }
 
       heardEl.textContent = `"${rawTranscript}"`;
+
+      // Comando apenas para silenciar a resposta atual sem fechar o modo
+      if (/^(?:para|parar|silencio|espera|calma|chega)$/.test(commandBody)) {
+        document.getElementById('coldReplyText').textContent = 'Fala interrompida. Pode pedir o próximo item.';
+        document.getElementById('coldStatusTitle').textContent = '🎙️ Ouvindo agora • Pode falar...';
+        document.getElementById('coldStatusTitle').style.color = '#38bdf8';
+        updateColdMicSub('Microfone ABERTO • Fale direto seu próximo comando', '#38bdf8');
+        if (coldRoomActive && !coldRecognitionRunning) startColdRecognitionLoop();
+        return;
+      }
 
       if (/\b(sair|encerrar|fechar modo|desligar)\b/.test(commandBody)) {
         speakColdReply('Encerrando modo câmara fria.');
