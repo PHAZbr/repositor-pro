@@ -1,0 +1,834 @@
+{
+  "app": "RepositorPro",
+  "exportedAt": "2026-12-10T19:48:41.616Z",
+  "products": [
+    {
+      "id": "prod_1796789910353",
+      "type": "pesado",
+      "name": "PRESUNTO COZ.ESTRELA KG",
+      "cod": "6884",
+      "pesagem": "679",
+      "ean13": "",
+      "createdAt": 1796789910353
+    },
+    {
+      "id": "prod_1796789820205",
+      "type": "pesado",
+      "name": "PRESUNTO COZ.PERDIGAO S/CAPA KG",
+      "cod": "2815",
+      "pesagem": "341",
+      "ean13": "",
+      "createdAt": 1796789820205
+    },
+    {
+      "id": "prod_1796712838942",
+      "type": "pesado",
+      "name": "QUEIJO MUSS.MUTUMILK PC.KG",
+      "cod": "68688",
+      "pesagem": "13241",
+      "ean13": "",
+      "createdAt": 1796712838942
+    },
+    {
+      "id": "prod_1796712526084",
+      "type": "pesado",
+      "name": "QUEIJO MUSS.LITORAL PC.KG",
+      "cod": "29190",
+      "pesagem": "3893",
+      "ean13": "",
+      "createdAt": 1796712526084
+    },
+    {
+      "id": "prod_1796709290636",
+      "type": "pesado",
+      "name": "CHESTER PERDIGAO TEMP.TRAD. KG",
+      "cod": "59184",
+      "pesagem": "12709",
+      "ean13": "",
+      "createdAt": 1796709290636
+    },
+    {
+      "id": "prod_1796709244407",
+      "type": "pesado",
+      "name": "PERU SADIA TEMP.CONG.KG",
+      "cod": "8969",
+      "pesagem": "1306",
+      "ean13": "",
+      "createdAt": 1796709244407
+    },
+    {
+      "id": "prod_1796709198790",
+      "type": "pesado",
+      "name": "FILEZINHO SASSAMI CONG. KG",
+      "cod": "7991",
+      "pesagem": "370",
+      "ean13": "",
+      "createdAt": 1796709198790
+    },
+    {
+      "id": "prod_1796704065025",
+      "type": "pesado",
+      "name": "QUEIJO MUSS.TRES MARIAS PC.KG",
+      "cod": "2327",
+      "pesagem": "110",
+      "ean13": "",
+      "createdAt": 1796704065025
+    },
+    {
+      "id": "prod_1796704012891",
+      "type": "pesado",
+      "name": "QUEIJO MUSS.ITALAC PC.KG",
+      "cod": "11668",
+      "pesagem": "1655",
+      "ean13": "",
+      "createdAt": 1796704012891
+    },
+    {
+      "id": "prod_1796703972119",
+      "type": "pesado",
+      "name": "QUEIJO MUSS.TRES BARRAS PC.KG",
+      "cod": "56955",
+      "pesagem": "12522",
+      "ean13": "",
+      "createdAt": 1796703972119
+    },
+    {
+      "id": "prod_1796449802378",
+      "type": "pesado",
+      "name": "AVE FIESTA CONG.KG",
+      "cod": "",
+      "pesagem": "236",
+      "ean13": "",
+      "createdAt": 1796449802379
+    },
+    {
+      "id": "prod_1796280331947",
+      "type": "pesado",
+      "name": "RECORTE COSTELA SUINA NOBRE KG",
+      "cod": "13788",
+      "pesagem": "1995",
+      "ean13": "",
+      "createdAt": 1796280331947
+    },
+    {
+      "id": "prod_1796184350477_ica6",
+      "type": "pesado",
+      "name": "FRANGO CAIPIRA NHO BENTO CONG KG",
+      "cod": "32949",
+      "pesagem": "4003",
+      "ean13": "",
+      "createdAt": 1796184350477
+    },
+    {
+      "id": "prod_1",
+      "type": "pesado",
+      "name": "PERNIL SUINO NOBRE S/O TEMP.KG",
+      "cod": "68679",
+      "pesagem": "13240",
+      "ean13": "",
+      "createdAt": 1796157148214
+    },
+    {
+      "id": "prod_2",
+      "type": "pesado",
+      "name": "GALINHA CONG.KG",
+      "cod": "8122",
+      "pesagem": "1353",
+      "ean13": "",
+      "createdAt": 1796157158214
+    },
+    {
+      "id": "prod_3",
+      "type": "pesado",
+      "name": "BISTECA SUINA SADIA KG",
+      "cod": "52655",
+      "pesagem": "1800",
+      "ean13": "",
+      "createdAt": 1796157168214
+    },
+    {
+      "id": "prod_4",
+      "type": "pesado",
+      "name": "FRANGO CAIPIRA NHO BENTO  SEARA CONG KG",
+      "cod": "32949",
+      "pesagem": "4003",
+      "ean13": "",
+      "createdAt": 1796157178214
+    },
+    {
+      "id": "prod_5",
+      "type": "pesado",
+      "name": "COXA SOBRECOXA CONG KG",
+      "cod": "8209",
+      "pesagem": "1153",
+      "ean13": "",
+      "createdAt": 1796157188214
+    },
+    {
+      "id": "prod_6",
+      "type": "unitario",
+      "name": "IOG.NAT.DANONE 160G DESN.",
+      "cod": "59319",
+      "pesagem": "",
+      "ean13": "7891025120223",
+      "createdAt": 1796157198214
+    },
+    {
+      "id": "prod_7",
+      "type": "unitario",
+      "name": "SORVETE JUNDIA FASCINO COLLECT.1,5L TRUF/",
+      "cod": "56890",
+      "pesagem": "",
+      "ean13": "7898036493100",
+      "createdAt": 1796157208214
+    },
+    {
+      "id": "prod_1796240915588_0fgx",
+      "type": "unitario",
+      "name": "CREME CUPUACU NUTY 1L",
+      "cod": "66508",
+      "pesagem": "",
+      "ean13": "7898687610253",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_bino",
+      "type": "unitario",
+      "name": "ACAI SPLIT TODO DIA ORIG.1.5L",
+      "cod": "66932",
+      "pesagem": "",
+      "ean13": "7896594973584",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_7gun",
+      "type": "unitario",
+      "name": "ACAI SPLIT TODO DIA ORIG.3.6L",
+      "cod": "66933",
+      "pesagem": "",
+      "ean13": "7896594973591",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_lgll",
+      "type": "unitario",
+      "name": "FRUTAS VERM.DE MARCHI CONG.1.020KG",
+      "cod": "65084",
+      "pesagem": "",
+      "ean13": "7896519259779",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_siyo",
+      "type": "pesado",
+      "name": "PRESUNTO COZ.AURORA S/CAPA KG",
+      "cod": "5306",
+      "pesagem": "557",
+      "ean13": "",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_lkmz",
+      "type": "pesado",
+      "name": "APRESUNTADO AURORA BRANCO KG",
+      "cod": "1956",
+      "pesagem": "19",
+      "ean13": "",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_isjr",
+      "type": "unitario",
+      "name": "BATATA SMILES MC CAIN CONG. 1.050KG",
+      "cod": "63438",
+      "pesagem": "",
+      "ean13": "7896105800552",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_p1an",
+      "type": "unitario",
+      "name": "BATATA PALITO UAI CONG.2KG PRE FRITA",
+      "cod": "42650",
+      "pesagem": "",
+      "ean13": "7898921567411",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_yob4",
+      "type": "unitario",
+      "name": "BROCOLIS SEARA CONG.1.050KG",
+      "cod": "65105",
+      "pesagem": "",
+      "ean13": "7894904204502",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_byd2",
+      "type": "unitario",
+      "name": "PAO QUEIJO TOP MASSA CONG. 1KG MINI LANCH",
+      "cod": "70440",
+      "pesagem": "",
+      "ean13": "7898935953378",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_7tmi",
+      "type": "unitario",
+      "name": "PAO QUEIJO SABOROSO 2KG MINI - LANCHE",
+      "cod": "2283",
+      "pesagem": "",
+      "ean13": "7898935953057",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_hgmu",
+      "type": "unitario",
+      "name": "PAO QUEIJO SABOROSO 2KG LANCHE",
+      "cod": "2231",
+      "pesagem": "",
+      "ean13": "7898935953071",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_t16l",
+      "type": "unitario",
+      "name": "TIRINHAS FRANGO AURORA 900G",
+      "cod": "67053",
+      "pesagem": "",
+      "ean13": "7891164110772",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_aas5",
+      "type": "unitario",
+      "name": "PAO QUEIJO LANCHE MASSA LEVE 1KG",
+      "cod": "22736",
+      "pesagem": "",
+      "ean13": "7896228101314",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_ep25",
+      "type": "unitario",
+      "name": "PAO QUEIJO NOBRE TRAD.900G",
+      "cod": "68441",
+      "pesagem": "",
+      "ean13": "7891164135638",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_ehf2",
+      "type": "unitario",
+      "name": "POLENTA PALITO DE MARCHI 1KG",
+      "cod": "6945",
+      "pesagem": "",
+      "ean13": "7896519249046",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_gkj5",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO SEARA RECH. 110G PRES.",
+      "cod": "65334",
+      "pesagem": "",
+      "ean13": "7894904280001",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_uh1s",
+      "type": "unitario",
+      "name": "MINI HAMBUG.BOV.SEARA CONG.300G",
+      "cod": "71473",
+      "pesagem": "",
+      "ean13": "7894904612697",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_5yoa",
+      "type": "unitario",
+      "name": "HAMBURG.MISTO PERDIGAU 112G DEF. AIR FRY",
+      "cod": "71775",
+      "pesagem": "",
+      "ean13": "7891515661120",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_d9cs",
+      "type": "unitario",
+      "name": "EMPANADO PEITO FRANGO AURORA 100G",
+      "cod": "67050",
+      "pesagem": "",
+      "ean13": "7891164113513",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_qhkb",
+      "type": "unitario",
+      "name": "FILEZINHO FRANGO SEARA EMP.400G",
+      "cod": "66308",
+      "pesagem": "",
+      "ean13": "7894904285570",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_1rbe",
+      "type": "unitario",
+      "name": "CHIKENITOS SEARA TRAD.300G",
+      "cod": "65100",
+      "pesagem": "",
+      "ean13": "7894904684359",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_bnox",
+      "type": "unitario",
+      "name": "TEKITOS SEARA 1KG QJO/OREG.",
+      "cod": "68986",
+      "pesagem": "",
+      "ean13": "7894904263066",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_y2ea",
+      "type": "unitario",
+      "name": "TEKITOS SEARA 1KG TRAD.",
+      "cod": "37391",
+      "pesagem": "",
+      "ean13": "7894904691005",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_8bai",
+      "type": "unitario",
+      "name": "CHIKENITOS SEARA SUPREME 300G",
+      "cod": "65099",
+      "pesagem": "",
+      "ean13": "7894904684397",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_zye9",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO LEVISSIMO RECH.110G",
+      "cod": "68574",
+      "pesagem": "",
+      "ean13": "7894904276066",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_559o",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO SEARA RECH.110G CHEDD/",
+      "cod": "71232",
+      "pesagem": "",
+      "ean13": "7894904295579",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_ggre",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO SADIA 92G AIR FRYER",
+      "cod": "71774",
+      "pesagem": "",
+      "ean13": "7891515661526",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_hwny",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO TEKITOS SEARA 275G DINC",
+      "cod": "71233",
+      "pesagem": "",
+      "ean13": "7894904607204",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_k8lm",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO AUROGGETS 900G C/QJO",
+      "cod": "66941",
+      "pesagem": "",
+      "ean13": "7891164110680",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_vzu7",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO AUROGGETS 900G CROC.",
+      "cod": "66940",
+      "pesagem": "",
+      "ean13": "7891164110628",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_goef",
+      "type": "unitario",
+      "name": "EMPANADO FRANGO AUROGGETS 900G TRAD.",
+      "cod": "66942",
+      "pesagem": "",
+      "ean13": "7891164110703",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_x5m5",
+      "type": "unitario",
+      "name": "NUGGETS FRANGO SADIA 300G CROC.",
+      "cod": "8091",
+      "pesagem": "",
+      "ean13": "7893000949270",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_8eiw",
+      "type": "unitario",
+      "name": "NUGGETS FRANGO SADIA 300G QJO",
+      "cod": "5949",
+      "pesagem": "",
+      "ean13": "7893000949430",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_njz0",
+      "type": "unitario",
+      "name": "LASANHA PERDIGAO 600GR FGO C/BACON",
+      "cod": "49743",
+      "pesagem": "",
+      "ean13": "7891515496234",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_0i8m",
+      "type": "unitario",
+      "name": "LASANHA PERDIGAO 600GR CALAB.",
+      "cod": "49742",
+      "pesagem": "",
+      "ean13": "7891515490430",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_wsnt",
+      "type": "unitario",
+      "name": "LASANHA PERDIGAO 600GR BOLON.",
+      "cod": "49741",
+      "pesagem": "",
+      "ean13": "7891515496357",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915588_z45d",
+      "type": "unitario",
+      "name": "LASANHA AURORA CONG.600G BOLON.",
+      "cod": "7247",
+      "pesagem": "",
+      "ean13": "7891164026530",
+      "createdAt": 1796240915588
+    },
+    {
+      "id": "prod_1796240915589_hory",
+      "type": "unitario",
+      "name": "LASANHA AURORA CONG.600G 4QJOS",
+      "cod": "7248",
+      "pesagem": "",
+      "ean13": "7891164026547",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_r3b9",
+      "type": "unitario",
+      "name": "ESCONDIDINHO CARNE MOIDA SEARA 300G",
+      "cod": "68985",
+      "pesagem": "",
+      "ean13": "7894904296316",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_b2ah",
+      "type": "unitario",
+      "name": "ALMONDEGA BOV.SADIA EMB.ECON.900G POUCH",
+      "cod": "62132",
+      "pesagem": "",
+      "ean13": "7891515575533",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_xe9g",
+      "type": "unitario",
+      "name": "TORTA SALGADA SADIA 500G IOG./FGO",
+      "cod": "27479",
+      "pesagem": "",
+      "ean13": "7893000012547",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_vzis",
+      "type": "unitario",
+      "name": "TORTA MISS DAISY CONG.470G MOUSSE MARACUJA",
+      "cod": "67429",
+      "pesagem": "",
+      "ean13": "7891515625153",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_6nwh",
+      "type": "unitario",
+      "name": "STROGONOFF FRANGO SADIA 500G",
+      "cod": "62430",
+      "pesagem": "",
+      "ean13": "7893000069374",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_20gp",
+      "type": "unitario",
+      "name": "PIZZA SEARA AIR FRYER 220G MUSS.",
+      "cod": "71474",
+      "pesagem": "",
+      "ean13": "7894904605064",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_hj6x",
+      "type": "unitario",
+      "name": "FRANGO PARMEGIANA SADIA 500G",
+      "cod": "67430",
+      "pesagem": "",
+      "ean13": "7893000492394",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_3ukg",
+      "type": "pesado",
+      "name": "FRANGO CONG.KG",
+      "cod": "8001",
+      "pesagem": "1126",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_ew15",
+      "type": "pesado",
+      "name": "CONTRA FILE FRIBOI KG",
+      "cod": "49511",
+      "pesagem": "11333",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_k5ru",
+      "type": "unitario",
+      "name": "SORVETE JUNDIA NAPOLIT.1L",
+      "cod": "72274",
+      "pesagem": "",
+      "ean13": "7898036494435",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_n86d",
+      "type": "unitario",
+      "name": "SORVETE NESTLE ESP.SENSACAO 1.5L",
+      "cod": "36867",
+      "pesagem": "",
+      "ean13": "7891000106921",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_sb2r",
+      "type": "pesado",
+      "name": "FILE COXA SOBRECOXA S/OSSO CONG. KG",
+      "cod": "61160",
+      "pesagem": "12913",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_5hag",
+      "type": "pesado",
+      "name": "FILE PEITO FRANGO CONG.KG",
+      "cod": "8004",
+      "pesagem": "1129",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_59ow",
+      "type": "pesado",
+      "name": "AVE MILLENIUM ADORO KG",
+      "cod": "9087",
+      "pesagem": "92",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_1r23",
+      "type": "pesado",
+      "name": "COPA LOMBO AURORA RECH.PREM.KG",
+      "cod": "6225",
+      "pesagem": "606",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_ikwa",
+      "type": "pesado",
+      "name": "CORACAO FRANGO CONG.KG",
+      "cod": "6238",
+      "pesagem": "611",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_c665",
+      "type": "pesado",
+      "name": "COSTELA SUINA SADIA TIRA CONG.KG",
+      "cod": "58990",
+      "pesagem": "12680",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_zbvg",
+      "type": "pesado",
+      "name": "BISTECA SUINA CONG.KG",
+      "cod": "6203",
+      "pesagem": "598",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_eq3z",
+      "type": "pesado",
+      "name": "BISTECA SUINA AURORA CONG.KG",
+      "cod": "",
+      "pesagem": "12900",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_actq",
+      "type": "pesado",
+      "name": "BISTECA SUINA SEARA CONG.KG",
+      "cod": "67934",
+      "pesagem": "13201",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_307m",
+      "type": "pesado",
+      "name": "PALETA CORD.CONG.KG",
+      "cod": "7396",
+      "pesagem": "782",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_kzl1",
+      "type": "pesado",
+      "name": "COSTELA SUINA SADIA TEMP.KG ASSA FACIL",
+      "cod": "60051",
+      "pesagem": "12813",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_aqyo",
+      "type": "pesado",
+      "name": "COSTELA SUINA PERDIGAO CONG.KG NA BRASA",
+      "cod": "70866",
+      "pesagem": "13283",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_o7e5",
+      "type": "pesado",
+      "name": "COSTELA SUINA ECOFRIGO CONG.KG",
+      "cod": "55844",
+      "pesagem": "4279",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_708v",
+      "type": "pesado",
+      "name": "COSTELA SUINA AURORA CONG.KG",
+      "cod": "1724",
+      "pesagem": "16",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_fk7i",
+      "type": "pesado",
+      "name": "SOBRECOXA CONG.KG",
+      "cod": "61159",
+      "pesagem": "12912",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_hg1c",
+      "type": "pesado",
+      "name": "MEIO DA ASA CONG.KG",
+      "cod": "7999",
+      "pesagem": "1125",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_8mts",
+      "type": "pesado",
+      "name": "COXA FRANGO CONG.KG",
+      "cod": "8002",
+      "pesagem": "1127",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_3xe6",
+      "type": "pesado",
+      "name": "PERNIL SUINO AURORA PEQ.CONG.KG",
+      "cod": "16289",
+      "pesagem": "2493",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_usn2",
+      "type": "pesado",
+      "name": "LOMBO SUINO AURORA MET.KG",
+      "cod": "6193",
+      "pesagem": "596",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_0n66",
+      "type": "pesado",
+      "name": "COSTELA BOV.MATURATTA JANELA KG CONG.",
+      "cod": "68182",
+      "pesagem": "13212",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_v1cs",
+      "type": "pesado",
+      "name": "PEITO FRANGO C/O CONG.KG",
+      "cod": "2191",
+      "pesagem": "151",
+      "ean13": "",
+      "createdAt": 1796240915589
+    },
+    {
+      "id": "prod_1796240915589_bh6o",
+      "type": "pesado",
+      "name": "FILE PEITO FRANGO ROSAVES CONG.KG",
+      "cod": "66906",
+      "pesagem": "2965",
+      "ean13": "",
+      "createdAt": 1796240915589
+    }
+  ]
+}
